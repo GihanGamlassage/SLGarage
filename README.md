@@ -3,7 +3,7 @@
 A trilingual (Sinhala / English / Tamil) progressive web app (PWA) that helps drivers quickly locate nearby trusted garages during breakdowns, check real road distances, and submit new garages for admin approval.
 
 ## Live Demo
-- **Web App:** https://OYAGE-PROJECT-NAME.pages.dev
+- **Web App:** (https://slgarage.webapp-official.workers.dev)
 
 ## Key Features
 - **Trilingual UI:** Instant switching between Sinhala, English, and Tamil.
