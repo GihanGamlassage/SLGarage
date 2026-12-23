@@ -1,0 +1,1957 @@
+<!DOCTYPE html>
+<html lang="si" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#070b14">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" href="./brand-icon.png">
+<link rel="apple-touch-icon" href="./icon-512.png">
+<title>SLGaraj-Trusted Garage Network</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<style>
+:root{
+  --bg:#070b14;
+  --hero-bg:
+    radial-gradient(1100px 420px at 15% -15%, rgba(56,189,248,.16), transparent 60%),
+    radial-gradient(900px 400px at 92% -5%, rgba(245,158,11,.20), transparent 58%),
+    linear-gradient(165deg,#070b14 0%,#0b1526 55%,#0e1c33 100%);
+  --card-1:#131e33; --card-2:#0c1424;
+  --glass:rgba(255,255,255,.05); --glass-strong:rgba(255,255,255,.09);
+  --border:rgba(255,255,255,.08); --border-strong:rgba(255,255,255,.16);
+  --text:#f1f5f9; --text-dim:#93a3b8;
+  --accent:#f59e0b; --accent-text:#fbbf24; --accent-glow:rgba(245,158,11,.30);
+  --blue:#38bdf8; --green:#10b981; --red:#f43f5e;
+  --shadow:0 18px 44px rgba(0,0,0,.50); --sheet:#101a2c; --radius:20px;
+}
+[data-theme="light"]{
+  --bg:#f2f5fb;
+  --hero-bg:
+    radial-gradient(1000px 400px at 12% -20%, rgba(56,189,248,.22), transparent 60%),
+    radial-gradient(900px 380px at 95% -10%, rgba(245,158,11,.30), transparent 58%),
+    linear-gradient(165deg,#ffffff 0%,#eef3fb 60%,#e5eefc 100%);
+  --card-1:#ffffff; --card-2:#f6f9fe;
+  --glass:rgba(255,255,255,.75); --glass-strong:rgba(255,255,255,.92);
+  --border:rgba(15,23,42,.09); --border-strong:rgba(15,23,42,.16);
+  --text:#0f172a; --text-dim:#5b6b82; --accent-text:#b45309;
+  --shadow:0 16px 38px rgba(15,23,42,.10); --sheet:#ffffff;
+}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  margin:0; font-family:'Plus Jakarta Sans','Noto Sans Sinhala','Noto Sans Tamil',system-ui,sans-serif;
+  background:var(--bg); color:var(--text); min-height:100vh; padding-bottom:105px; overflow-x:hidden;
+  transition:background .4s ease,color .4s ease;
+}
+button,input,select,textarea{font-family:inherit}
+i[data-lucide]{display:inline-block}
+.hidden{display:none !important}
+
+.ambient{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.ambient span{position:absolute;border-radius:50%;filter:blur(90px);animation:float 18s ease-in-out infinite}
+.ambient span:nth-child(1){width:340px;height:340px;background:#f59e0b;top:-120px;left:-100px;opacity:.16}
+.ambient span:nth-child(2){width:420px;height:420px;background:#3b82f6;bottom:-180px;right:-140px;opacity:.14;animation-delay:-6s}
+@keyframes float{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(24px,-28px) scale(1.08)}}
+
+.hero{
+  position:relative;z-index:1;background:var(--hero-bg);
+  padding:22px 18px 28px;border-bottom-left-radius:30px;border-bottom-right-radius:30px;
+  box-shadow:0 12px 40px rgba(0,0,0,.28);
+}
+.hero-inner{max-width:720px;margin:0 auto;position:relative;z-index:2}
+
+.top-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px;flex-wrap:nowrap;min-height:46px}
+.brand{display:flex;align-items:center;gap:11px;min-width:0;flex:1}
+.brand-icon{
+  width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#fff;flex-shrink:0;
+  background:#000;border:1px solid rgba(245,158,11,.42);overflow:hidden;
+  box-shadow:0 8px 22px rgba(245,158,11,.22);
+}
+[data-theme="light"] .brand-icon{
+  border-color:rgba(15,23,42,.14);box-shadow:0 8px 20px rgba(15,23,42,.16);
+}
+.brand-icon.fallback{
+  background:linear-gradient(135deg,#fbbf24,#f97316);border:none;box-shadow:0 8px 22px var(--accent-glow);
+}
+.brand-icon img{
+  width:100%;height:100%;object-fit:cover;display:block;
+}
+.brand-text{min-width:0;flex:1}
+.brand-text h1{margin:0;font-size:22px;font-weight:800;letter-spacing:-.6px;line-height:1}
+.brand-text h1 span{color:var(--accent-text)}
+.brand-text small{
+  display:block;font-size:10px;letter-spacing:1.2px;color:var(--text-dim);text-transform:uppercase;
+  margin-top:3px;font-weight:600;height:15px;line-height:15px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+html[lang="si"] .brand-text small,
+html[lang="ta"] .brand-text small{letter-spacing:0;text-transform:none}
+
+.top-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.lang-switch{display:flex;align-items:center;background:var(--glass);border:1px solid var(--border-strong);border-radius:12px;padding:3px;gap:2px;flex-shrink:0}
+.lang-btn{
+  border:none;background:transparent;color:var(--text-dim);cursor:pointer;
+  font-size:11px;font-weight:800;padding:0 8px;height:28px;line-height:1;border-radius:8px;
+  display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;transition:.2s;
+}
+.lang-btn.active{background:var(--accent);color:#0b1120}
+.icon-btn{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;cursor:pointer;background:var(--glass);border:1px solid var(--border-strong);color:var(--text);flex-shrink:0}
+.icon-btn i{width:17px;height:17px}
+
+.hero-title{margin:0 0 14px;font-size:14px;line-height:1.6;color:var(--text-dim);font-weight:500;min-height:1.6em}
+.hero-title b{color:var(--text);font-weight:700}
+
+.nearby-btn{
+  width:100%;display:flex;align-items:center;justify-content:center;gap:8px;
+  background:linear-gradient(135deg,rgba(56,189,248,.18),rgba(37,99,235,.22));
+  border:1px solid rgba(56,189,248,.45);color:#38bdf8;
+  padding:12px 16px;min-height:46px;line-height:1.3;border-radius:14px;font-size:13.5px;font-weight:800;
+  cursor:pointer;margin-bottom:10px;transition:.2s;text-align:center;
+}
+[data-theme="light"] .nearby-btn{color:#0369a1;background:rgba(56,189,248,.14)}
+.nearby-btn:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(56,189,248,.22)}
+.nearby-btn i{width:17px;height:17px;flex-shrink:0}
+
+/* Distance Range Selector Panel */
+.range-panel{
+  background:var(--glass);border:1px solid rgba(56,189,248,.32);
+  border-radius:16px;padding:12px;margin-bottom:12px;
+  backdrop-filter:blur(12px);animation:fadeIn .25s ease;
+}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+.range-head{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin-bottom:9px;font-size:11.5px;font-weight:800;color:var(--text-dim);
+  letter-spacing:.3px;min-height:20px;
+}
+.range-active-val{color:var(--blue);font-weight:800;white-space:nowrap}
+[data-theme="light"] .range-active-val{color:#0369a1}
+.range-chips{display:flex;flex-wrap:wrap;gap:6px}
+.r-chip{
+  border:1px solid var(--border-strong);background:var(--glass);color:var(--text-dim);
+  padding:0 12px;height:32px;line-height:1;border-radius:10px;font-size:12px;font-weight:800;cursor:pointer;transition:.18s;
+  display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;
+}
+.r-chip:hover{border-color:rgba(56,189,248,.5);color:var(--text)}
+.r-chip.active{
+  background:linear-gradient(135deg,#38bdf8,#2563eb);color:#fff;border-color:transparent;
+  box-shadow:0 4px 12px rgba(56,189,248,.28);
+}
+.range-custom{display:flex;align-items:center;gap:8px;margin-top:9px}
+.range-custom input{
+  flex:1;min-width:0;background:var(--glass-strong);border:1px solid var(--border-strong);
+  color:var(--text);border-radius:10px;padding:8px 11px;font-size:13px;font-weight:700;outline:none;height:36px;
+}
+.range-custom input:focus{border-color:var(--blue)}
+.range-custom button{
+  border:none;border-radius:10px;padding:0 14px;height:36px;cursor:pointer;white-space:nowrap;
+  background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#0b1120;
+  font-size:12.5px;font-weight:800;line-height:1;
+}
+
+.search-shell{
+  display:flex;align-items:center;gap:10px;background:var(--glass);border:1px solid var(--border-strong);
+  border-radius:16px;padding:0 8px 0 16px;backdrop-filter:blur(16px);transition:.25s;
+}
+.search-shell:focus-within{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-glow)}
+.search-shell > i{width:19px;height:19px;color:var(--text-dim);flex-shrink:0}
+.search-shell input{flex:1;background:transparent;border:none;outline:none;color:var(--text);font-size:15px;padding:14px 0;font-weight:500;min-width:0}
+.search-clear{width:34px;height:34px;border-radius:10px;border:none;cursor:pointer;display:grid;place-items:center;background:var(--glass-strong);color:var(--text-dim)}
+
+.container{max-width:720px;margin:0 auto;padding:18px 16px 0;position:relative;z-index:1}
+.stats-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;padding:0 4px;min-height:24px}
+.stats-count{font-size:13px;color:var(--text-dim);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stats-count strong{color:var(--accent-text);font-weight:800}
+.verified-net{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:var(--blue);white-space:nowrap;flex-shrink:0}
+.verified-net i{width:14px;height:14px}
+
+.filters{display:flex;align-items:center;gap:8px;overflow-x:auto;padding:2px 2px 14px;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.chip{
+  display:flex;align-items:center;gap:6px;white-space:nowrap;cursor:pointer;flex-shrink:0;
+  background:var(--glass);border:1px solid var(--border);color:var(--text-dim);
+  font-size:13px;font-weight:700;padding:0 15px;height:38px;line-height:1;border-radius:30px;transition:.2s;
+}
+.chip.active{background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#0b1120;border-color:transparent;box-shadow:0 6px 20px var(--accent-glow)}
+
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.loc-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.loc-pill{
+  display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;
+  color:var(--text-dim);background:var(--glass);border:1px solid var(--border);
+  padding:0 11px;height:32px;line-height:1;border-radius:12px;white-space:nowrap;flex-shrink:0;
+}
+.loc-pill.active{color:#34d399;border-color:rgba(16,185,129,.35);background:rgba(16,185,129,.12)}
+[data-theme="light"] .loc-pill.active{color:#047857}
+.loc-pill i{width:14px;height:14px;flex-shrink:0}
+
+.dist-badge{
+  display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:800;
+  color:var(--text-dim);background:var(--glass);border:1px solid var(--border);
+  padding:0 10px;height:32px;line-height:1;border-radius:12px;white-space:nowrap;flex-shrink:0;
+}
+.dist-dot{width:7px;height:7px;border-radius:50%;background:#f59e0b;flex-shrink:0}
+.dist-badge.road{color:#38bdf8;border-color:rgba(56,189,248,.35);background:rgba(56,189,248,.10)}
+.dist-badge.road .dist-dot{background:#10b981}
+[data-theme="light"] .dist-badge.road{color:#0369a1}
+.dist-badge.loading .dist-dot{background:#38bdf8;animation:pulseDot 1s infinite}
+@keyframes pulseDot{0%,100%{opacity:1}50%{opacity:.25}}
+
+.sort-select{
+  background:var(--glass);border:1px solid var(--border);color:var(--text);
+  font-size:12.5px;font-weight:700;padding:0 12px;height:38px;border-radius:12px;outline:none;cursor:pointer;
+}
+
+.garage-list{display:flex;flex-direction:column;gap:16px}
+.card{
+  position:relative;overflow:hidden;cursor:pointer;
+  background:linear-gradient(158deg,var(--card-1) 0%,var(--card-2) 100%);
+  border:1px solid var(--border);border-radius:var(--radius);transition:transform .25s,border-color .25s;
+}
+.card:hover{transform:translateY(-3px);border-color:rgba(245,158,11,.38)}
+.card-media{position:relative;height:148px;width:100%;overflow:hidden;background:#0f172a}
+.card-media img{width:100%;height:100%;object-fit:cover;display:block}
+.card-media::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(7,11,20,.78) 0%,transparent 65%)}
+.media-top{position:absolute;top:11px;left:11px;right:11px;display:flex;justify-content:space-between;align-items:center;z-index:3}
+.media-rating{background:rgba(7,11,20,.75);backdrop-filter:blur(8px);border:1px solid rgba(245,158,11,.4);color:#fbbf24;font-size:12px;font-weight:800;padding:4px 10px;border-radius:10px}
+.media-rating.unrated{border-color:rgba(255,255,255,.22);color:#cbd5e1}
+.card-body{padding:15px 16px 16px}
+
+.card-head{display:flex;align-items:flex-start;gap:11px;margin-bottom:9px}
+.avatar{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;flex-shrink:0;color:#fff}
+.avatar.lg{width:52px;height:52px;border-radius:15px}
+.grad-0{background:linear-gradient(135deg,#fbbf24,#ea580c)}
+.grad-1{background:linear-gradient(135deg,#38bdf8,#2563eb)}
+.grad-2{background:linear-gradient(135deg,#34d399,#059669)}
+.grad-3{background:linear-gradient(135deg,#a78bfa,#7c3aed)}
+
+.head-main{flex:1;min-width:0}
+.g-name{margin:0;font-size:16.5px;font-weight:800;line-height:1.3;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.verified{width:16px;height:16px;color:var(--blue)}
+.g-meta{display:flex;align-items:center;gap:7px;margin-top:4px;font-size:12.5px;color:var(--text-dim);font-weight:600;flex-wrap:wrap}
+.g-meta span{display:inline-flex;align-items:center;gap:4px}
+.g-meta i{width:13px;height:13px}
+.dist-val{color:var(--text);font-weight:700}
+
+.fav{width:34px;height:34px;border-radius:10px;cursor:pointer;background:rgba(7,11,20,.65);border:1px solid rgba(255,255,255,.18);color:#fff;display:grid;place-items:center}
+.fav.active{color:var(--red);border-color:rgba(244,63,94,.55);background:rgba(244,63,94,.22)}
+.fav.active svg{fill:currentColor}
+
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.tag{font-size:11px;font-weight:700;padding:4px 9px;border-radius:8px;background:var(--glass);color:var(--text-dim);border:1px solid var(--border)}
+.tag.open24{background:rgba(16,185,129,.15);color:#34d399;border-color:rgba(16,185,129,.32)}
+.tag.recovery{background:rgba(244,63,94,.14);color:#fb7185;border-color:rgba(244,63,94,.32)}
+.tag.approx{background:rgba(245,158,11,.12);color:#fbbf24;border-color:rgba(245,158,11,.28)}
+[data-theme="light"] .tag.open24{color:#047857}
+[data-theme="light"] .tag.recovery{color:#be123c}
+[data-theme="light"] .tag.approx{color:#b45309}
+
+.services{margin:0 0 14px;font-size:13px;line-height:1.55;color:var(--text-dim);font-weight:500}
+
+.card-actions{display:grid;grid-template-columns:1fr 1fr 46px;gap:8px}
+.btn{
+  display:flex;align-items:center;justify-content:center;gap:7px;padding:11px 10px;
+  min-height:42px;line-height:1;border-radius:12px;border:none;cursor:pointer;font-size:13.5px;font-weight:800;text-decoration:none;white-space:nowrap;
+}
+.btn i{width:16px;height:16px;flex-shrink:0}
+.btn-call{background:linear-gradient(135deg,#10b981,#059669);color:#fff}
+.btn-wa{background:linear-gradient(135deg,#22c55e,#15803d);color:#fff}
+.btn-ghost{background:var(--glass);color:var(--text);border:1px solid var(--border-strong)}
+.btn-icon{padding:0;background:var(--glass);border:1px solid var(--border-strong);color:var(--text);display:grid;place-items:center}
+
+.fallback-box{
+  margin-top:22px;padding:18px;border-radius:18px;
+  background:linear-gradient(135deg,rgba(245,158,11,.10),rgba(56,189,248,.10));
+  border:1px dashed var(--border-strong);text-align:center;
+}
+.fallback-box p{margin:0 0 12px;font-size:13px;color:var(--text-dim);line-height:1.5}
+.fallback-box a{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--glass-strong);border:1px solid var(--border-strong);color:var(--text);padding:11px 18px;min-height:44px;line-height:1.25;border-radius:12px;text-decoration:none;font-size:13px;font-weight:800}
+
+/* GPS Capture Box inside Add Garage Form */
+.gps-box{
+  background:var(--glass);border:1.5px dashed var(--border-strong);
+  border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;transition:.25s;
+}
+.gps-box.captured{
+  border-style:solid;border-color:rgba(16,185,129,.55);background:rgba(16,185,129,.09);
+}
+.gps-box.error{
+  border-style:solid;border-color:rgba(244,63,94,.55);background:rgba(244,63,94,.08);
+}
+.gps-capture-btn{
+  width:100%;display:flex;align-items:center;justify-content:center;gap:8px;
+  background:linear-gradient(135deg,rgba(56,189,248,.20),rgba(37,99,235,.26));
+  border:1px solid rgba(56,189,248,.50);color:#38bdf8;
+  padding:13px 14px;border-radius:12px;font-size:13.5px;font-weight:800;cursor:pointer;transition:.2s;
+}
+[data-theme="light"] .gps-capture-btn{color:#0369a1;background:rgba(56,189,248,.16)}
+.gps-capture-btn:disabled{opacity:.65;cursor:wait}
+.gps-box.captured .gps-capture-btn{
+  background:rgba(16,185,129,.18);border-color:rgba(16,185,129,.45);color:#34d399;
+}
+[data-theme="light"] .gps-box.captured .gps-capture-btn{color:#047857}
+.gps-status{font-size:12.5px;line-height:1.5;color:var(--text-dim);font-weight:600}
+.gps-box.captured .gps-status{color:#34d399}
+[data-theme="light"] .gps-box.captured .gps-status{color:#047857}
+.gps-box.error .gps-status{color:#fb7185}
+[data-theme="light"] .gps-box.error .gps-status{color:#be123c}
+.gps-coords{
+  font-family:monospace;font-size:12px;color:var(--text);
+  background:var(--glass-strong);padding:8px 10px;border-radius:10px;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+}
+.gps-preview{
+  color:#38bdf8;text-decoration:none;font-family:inherit;font-size:12px;font-weight:700;
+  display:inline-flex;align-items:center;gap:4px;
+}
+[data-theme="light"] .gps-preview{color:#0369a1}
+.gps-warn{font-size:11.5px;color:#fbbf24;font-weight:700}
+[data-theme="light"] .gps-warn{color:#b45309}
+
+/* PickMe / Uber Style Center-Pin Map Picker */
+.pin-map-wrap{
+  position:relative;width:100%;height:260px;border-radius:14px;overflow:hidden;
+  border:1px solid var(--border-strong);background:#e5e7eb;
+  isolation:isolate;touch-action:none;
+}
+#pickerMap{width:100%;height:100%;z-index:1;cursor:grab}
+#pickerMap:active{cursor:grabbing}
+
+.center-pin{
+  position:absolute;left:50%;top:50%;width:34px;height:44px;
+  transform:translate(-50%,-100%);pointer-events:none;z-index:500;
+  transition:transform .16s cubic-bezier(.22,1,.36,1);
+  filter:drop-shadow(0 5px 6px rgba(0,0,0,.38));
+}
+.pin-map-wrap.dragging .center-pin{
+  transform:translate(-50%,calc(-100% - 13px)) scale(1.06);
+}
+.pin-shadow{
+  position:absolute;left:50%;top:50%;width:10px;height:5px;border-radius:50%;
+  background:rgba(15,23,42,.45);transform:translate(-50%,-50%);
+  pointer-events:none;z-index:490;transition:transform .16s ease,opacity .16s ease;
+}
+.pin-map-wrap.dragging .pin-shadow{
+  transform:translate(-50%,-50%) scale(1.6);opacity:.28;
+}
+
+.map-tip-pill{
+  position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:520;
+  background:rgba(7,11,20,.84);backdrop-filter:blur(6px);color:#f8fafc;
+  font-size:11.5px;font-weight:700;padding:5px 12px;border-radius:999px;
+  white-space:nowrap;max-width:calc(100% - 20px);overflow:hidden;text-overflow:ellipsis;
+  pointer-events:none;box-shadow:0 4px 12px rgba(0,0,0,.28);
+}
+.map-recenter-btn{
+  position:absolute;right:10px;bottom:24px;z-index:520;
+  width:40px;height:40px;border-radius:12px;border:1px solid rgba(15,23,42,.18);
+  background:#ffffff;color:#0f172a;display:grid;place-items:center;cursor:pointer;
+  box-shadow:0 6px 16px rgba(0,0,0,.24);
+}
+.map-recenter-btn:active{transform:scale(.94)}
+.pin-map-wrap .leaflet-control-attribution{font-size:9px;padding:1px 5px}
+.pin-map-wrap .leaflet-top.leaflet-left{top:34px}
+
+.approval-note{
+  display:flex;align-items:flex-start;gap:9px;margin:12px 0 6px;
+  padding:11px 13px;border-radius:12px;font-size:12px;line-height:1.5;font-weight:600;
+  background:rgba(245,158,11,.10);border:1px solid rgba(245,158,11,.30);color:var(--accent-text);
+}
+.approval-note i{width:16px;height:16px;flex-shrink:0;margin-top:2px}
+
+.sent-box{text-align:center;padding:18px 8px 6px}
+.sent-icon{
+  width:62px;height:62px;border-radius:20px;margin:0 auto 14px;display:grid;place-items:center;
+  background:rgba(16,185,129,.18);border:1px solid rgba(16,185,129,.45);color:#34d399;
+}
+[data-theme="light"] .sent-icon{color:#047857}
+.sent-box h3{margin:0 0 8px;font-size:19px;font-weight:800}
+.sent-box p{margin:0 0 18px;font-size:13.5px;line-height:1.6;color:var(--text-dim)}
+.sent-actions{display:flex;flex-direction:column;gap:10px}
+
+.fab{
+  position:fixed;bottom:22px;right:18px;z-index:60;display:flex;align-items:center;gap:8px;cursor:pointer;
+  background:linear-gradient(135deg,#fbbf24,#f97316);color:#0b1120;border:none;border-radius:50px;
+  padding:0 20px;height:48px;line-height:1;font-size:13.5px;font-weight:800;box-shadow:0 10px 30px rgba(245,158,11,.45);
+  white-space:nowrap;
+}
+
+.overlay{position:fixed;inset:0;z-index:120;background:rgba(3,7,18,.75);backdrop-filter:blur(8px);display:none;align-items:flex-end;justify-content:center}
+.overlay.show{display:flex}
+.sheet{
+  width:100%;max-width:720px;max-height:92vh;overflow-y:auto;background:var(--sheet);
+  border-top-left-radius:26px;border-top-right-radius:26px;border-top:1px solid var(--border-strong);
+  padding:14px 20px 34px;position:relative;animation:slideUp .3s ease;
+}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.handle{width:44px;height:5px;border-radius:10px;margin:0 auto 14px;background:var(--border-strong)}
+.sheet-close{position:absolute;top:16px;right:16px;width:36px;height:36px;border-radius:50%;cursor:pointer;background:rgba(7,11,20,.65);border:1px solid var(--border-strong);color:#fff;display:grid;place-items:center;z-index:10}
+
+.gallery{display:flex;gap:10px;overflow-x:auto;margin-bottom:16px;scrollbar-width:none}
+.gallery img{height:185px;min-width:85%;object-fit:cover;border-radius:16px;border:1px solid var(--border)}
+
+.sheet-head{display:flex;gap:14px;align-items:flex-start;margin-bottom:16px;padding-right:40px}
+.sheet-head h2{margin:0 0 6px;font-size:19px;font-weight:800}
+.sheet-sub{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;font-weight:700}
+.v-badge{display:inline-flex;align-items:center;gap:4px;color:var(--blue);background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.3);padding:4px 9px;border-radius:8px}
+.r-badge{display:inline-flex;align-items:center;gap:5px;color:var(--accent-text);background:rgba(245,158,11,.13);border:1px solid rgba(245,158,11,.32);padding:4px 9px;border-radius:8px}
+
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.info{background:var(--glass);border:1px solid var(--border);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:3px}
+.info i{width:16px;height:16px;color:var(--accent-text);margin-bottom:2px}
+.info span{font-size:13px;font-weight:700;color:var(--text);word-break:break-word}
+.info small{font-size:10.5px;color:var(--text-dim);font-weight:600;text-transform:uppercase}
+
+.sheet-section{margin-bottom:14px}
+.sheet-section h4{margin:0 0 6px;font-size:11px;font-weight:800;letter-spacing:1px;color:var(--text-dim);text-transform:uppercase}
+.sheet-section p{margin:0;font-size:13.5px;line-height:1.6;color:var(--text)}
+.sheet-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.sheet-actions .btn{padding:13px}
+.sheet-actions .btn-ghost{grid-column:1 / -1}
+
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:11px;font-weight:800;letter-spacing:.7px;color:var(--text-dim);text-transform:uppercase;margin-bottom:6px}
+.field input,.field textarea{width:100%;background:var(--glass);border:1px solid var(--border);color:var(--text);border-radius:12px;padding:11px 13px;font-size:14px;outline:none}
+.field input:focus,.field textarea:focus{border-color:var(--accent)}
+.checks{display:flex;flex-wrap:wrap;gap:8px}
+.check{display:flex;align-items:center;gap:6px;cursor:pointer;background:var(--glass);border:1px solid var(--border);padding:8px 12px;border-radius:11px;font-size:13px;font-weight:700;color:var(--text-dim)}
+.check input{display:none}
+.check:has(input:checked){background:rgba(245,158,11,.14);border-color:rgba(245,158,11,.45);color:var(--accent-text)}
+
+.submit-btn{
+  width:100%;padding:15px;border-radius:14px;border:none;cursor:pointer;
+  background:linear-gradient(135deg,#22c55e,#15803d);color:#fff;
+  font-size:15px;font-weight:800;margin-top:6px;display:flex;align-items:center;justify-content:center;gap:8px;
+}
+
+.empty{text-align:center;padding:42px 20px;color:var(--text-dim);background:var(--glass);border:1px dashed var(--border-strong);border-radius:18px}
+.empty h3{margin:0 0 8px;color:var(--text)}
+.empty p{margin:0 0 14px;font-size:13.5px}
+.reset-range-btn{
+  border:none;border-radius:12px;padding:10px 18px;cursor:pointer;
+  background:linear-gradient(135deg,#38bdf8,#2563eb);color:#fff;
+  font-size:13px;font-weight:800;
+}
+
+.toast{
+  position:fixed;left:50%;bottom:92px;transform:translate(-50%,20px);
+  background:var(--sheet);border:1px solid var(--border-strong);color:var(--text);
+  padding:12px 18px;border-radius:14px;font-size:13px;font-weight:700;z-index:200;
+  opacity:0;pointer-events:none;transition:.3s;max-width:calc(100vw - 36px);text-align:center;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:560px){
+  .toolbar{flex-direction:column;align-items:stretch;gap:8px}
+  .loc-meta{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .loc-meta::-webkit-scrollbar{display:none}
+  .sort-select{width:100%}
+}
+@media (max-width:480px){
+  .info-grid,.form-row,.sheet-actions{grid-template-columns:1fr}
+  .btn{font-size:12.5px;padding:11px 6px}
+  .hero{padding:18px 14px 24px}
+  .top-bar{gap:6px;margin-bottom:12px}
+  .brand{gap:8px}
+  .brand-icon{width:38px;height:38px;border-radius:12px}
+  .brand-text h1{font-size:20px}
+  .brand-text small{font-size:9px;letter-spacing:.35px}
+  html[lang="si"] .brand-text small{font-size:9.5px;letter-spacing:0}
+  html[lang="ta"] .brand-text small{font-size:9px;letter-spacing:0}
+  .top-actions{gap:5px}
+  .lang-btn{font-size:10.5px;padding:0 7px;height:27px}
+  .icon-btn{width:34px;height:34px;border-radius:10px}
+  .hero-title{font-size:13px;line-height:1.55;min-height:3.1em}
+  .nearby-btn{font-size:12px;padding:10px 10px;gap:6px;min-height:46px}
+  .stats-count{font-size:12px}
+  .verified-net{font-size:10px}
+  .fallback-box p{min-height:3em}
+}
+@media (max-width:380px){
+  .hero-title{font-size:12.5px;min-height:3.1em}
+  .nearby-btn{font-size:11.5px;padding:10px 8px}
+  .brand-text h1{font-size:18px}
+}
+</style>
+</head>
+
+<body>
+<div class="ambient"><span></span><span></span></div>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="top-bar">
+      <div class="brand">
+        <div class="brand-icon"><img id="brandLogoImg" src="./brand-icon.png" alt="SLGaraj"></div>
+        <div class="brand-text">
+          <h1>SL<span>Garaj</span></h1>
+          <small id="tBrandSub">Trusted Garage Network</small>
+        </div>
+      </div>
+      <div class="top-actions">
+        <div class="lang-switch" id="langSwitch">
+          <button class="lang-btn active" data-lang="si">සිං</button>
+          <button class="lang-btn" data-lang="en">EN</button>
+          <button class="lang-btn" data-lang="ta">தமி</button>
+        </div>
+        <button class="icon-btn" id="themeBtn" title="Theme"><i data-lucide="moon"></i></button>
+      </div>
+    </div>
+
+    <p class="hero-title" id="tHeroTitle"></p>
+
+    <button class="nearby-btn" id="nearbyBtn">
+      <i data-lucide="locate-fixed"></i>
+      <span id="tNearbyBtn">මා අසල ළඟම ගරාජ් පෙන්වන්න (GPS)</span>
+    </button>
+
+    <!-- Selectable Distance Range Panel -->
+    <div class="range-panel hidden" id="rangePanel">
+      <div class="range-head">
+        <span id="tRangeTitle">දුර පරාසය තෝරන්න</span>
+        <span class="range-active-val" id="tRangeActiveVal">සියල්ල</span>
+      </div>
+      <div class="range-chips" id="rangeChips">
+        <button type="button" class="r-chip active" data-radius="all" id="rAll">සියල්ල</button>
+        <button type="button" class="r-chip" data-radius="2">2 km</button>
+        <button type="button" class="r-chip" data-radius="5">5 km</button>
+        <button type="button" class="r-chip" data-radius="10">10 km</button>
+        <button type="button" class="r-chip" data-radius="20">20 km</button>
+      </div>
+      <div class="range-custom">
+        <input type="number" id="customRangeInput" inputmode="decimal" min="0.5" max="500" step="0.5" placeholder="Custom km (උදා: 7.5)">
+        <button type="button" id="applyRangeBtn">යොදන්න</button>
+      </div>
+    </div>
+
+    <div class="search-shell">
+      <i data-lucide="search"></i>
+      <input type="text" id="searchInput" autocomplete="off">
+      <button class="search-clear hidden" id="clearBtn"><i data-lucide="x"></i></button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <div class="stats-bar">
+    <span class="stats-count" id="tStatsCount"></span>
+    <span class="verified-net"><i data-lucide="badge-check"></i> <span id="tVerifiedNet">VERIFIED NETWORK</span></span>
+  </div>
+
+  <div class="filters" id="filters">
+    <button class="chip active" data-filter="all" id="fAll"></button>
+    <button class="chip" data-filter="කාර්" id="fCar"></button>
+    <button class="chip" data-filter="ත්‍රීවීල්" id="fThree"></button>
+    <button class="chip" data-filter="බයික්" id="fBike"></button>
+    <button class="chip" data-filter="24/7" id="f24Chip"></button>
+    <button class="chip" data-filter="recovery" id="fRecChip"></button>
+  </div>
+
+  <div class="toolbar">
+    <div class="loc-meta">
+      <span class="loc-pill" id="locPill"><i data-lucide="map-pin"></i> <span id="tLocPill"></span></span>
+      <span class="dist-badge" id="distBadge"><span class="dist-dot"></span><span id="tDistBadge"></span></span>
+    </div>
+    <select class="sort-select" id="sortSelect"></select>
+  </div>
+
+  <div class="garage-list" id="garageList"></div>
+
+  <div class="fallback-box">
+    <p id="tFallbackText"></p>
+    <a id="fallbackLink" href="https://www.google.com/maps/search/garage/" target="_blank" rel="noopener">
+      <i data-lucide="map-pinned" style="width:16px;height:16px;color:#f59e0b;flex-shrink:0"></i>
+      <span id="tFallbackBtn"></span>
+    </a>
+  </div>
+</main>
+
+<button class="fab" id="fabBtn"></button>
+
+<div class="overlay" id="detailOverlay">
+  <div class="sheet">
+    <div class="handle"></div>
+    <button class="sheet-close" id="detailClose"><i data-lucide="x"></i></button>
+    <div id="detailContent"></div>
+  </div>
+</div>
+
+<div class="overlay" id="addOverlay">
+  <div class="sheet">
+    <div class="handle"></div>
+    <button class="sheet-close" id="addClose"><i data-lucide="x"></i></button>
+
+    <div id="addFormWrap">
+      <div class="sheet-head">
+        <div class="avatar grad-0 lg"><i data-lucide="map-pin-plus"></i></div>
+        <div>
+          <h2 id="tAddTitle"></h2>
+          <div class="sheet-sub" style="color:var(--text-dim)" id="tAddSub"></div>
+        </div>
+      </div>
+
+      <form id="addForm">
+        <div class="form-row">
+          <div class="field"><label id="lName"></label><input type="text" id="fName" required></div>
+          <div class="field"><label id="lTown"></label><input type="text" id="fTown" required></div>
+        </div>
+
+        <div class="form-row">
+          <div class="field"><label id="lPhone"></label><input type="tel" id="fPhone" placeholder="0771234567" required></div>
+          <div class="field"><label id="lHours"></label><input type="text" id="fHours"></div>
+        </div>
+
+        <div class="field">
+          <label id="lPickLoc"></label>
+          <div class="gps-box" id="gpsBox">
+            <button type="button" class="gps-capture-btn" id="captureGpsBtn">
+              <i data-lucide="locate-fixed" style="width:17px;height:17px"></i>
+              <span id="tGpsBtn"></span>
+            </button>
+            <div class="pin-map-wrap" id="pinMapWrap">
+              <div id="pickerMap"></div>
+              <div class="map-tip-pill" id="tMapTip"></div>
+              <div class="pin-shadow"></div>
+              <div class="center-pin" aria-hidden="true">
+                <svg viewBox="0 0 24 32" width="34" height="44" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M12 0C5.4 0 0 5.4 0 12c0 8.5 12 20 12 20s12-11.5 12-20C24 5.4 18.6 0 12 0z" fill="#f97316" stroke="#ffffff" stroke-width="1.8"/>
+                  <circle cx="12" cy="11.5" r="4.5" fill="#0f172a"/>
+                </svg>
+              </div>
+              <button type="button" class="map-recenter-btn" id="mapRecenterBtn" aria-label="Center on my GPS">
+                <i data-lucide="crosshair" style="width:19px;height:19px"></i>
+              </button>
+            </div>
+            <div class="gps-status" id="gpsStatus"></div>
+            <div class="gps-coords hidden" id="gpsCoordsRow">
+              <span id="gpsCoordsText"></span>
+              <a class="gps-preview" id="gpsPreviewLink" href="#" target="_blank" rel="noopener">
+                <i data-lucide="external-link" style="width:13px;height:13px"></i>
+                <span id="tGpsPreview"></span>
+              </a>
+            </div>
+            <div class="gps-warn hidden" id="gpsWarn"></div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label id="lVehicles"></label>
+          <div class="checks">
+            <label class="check"><input type="checkbox" value="කාර්" checked> <span id="cCar"></span></label>
+            <label class="check"><input type="checkbox" value="ත්‍රීවීල්"> <span id="cThree"></span></label>
+            <label class="check"><input type="checkbox" value="බයික්"> <span id="cBike"></span></label>
+          </div>
+        </div>
+
+        <div class="field"><label id="lServices"></label><textarea id="fServices" rows="2"></textarea></div>
+
+        <div class="field">
+          <label id="lSpecial"></label>
+          <div class="checks">
+            <label class="check"><input type="checkbox" id="f24"> <span id="c24"></span></label>
+            <label class="check"><input type="checkbox" id="fRec"> <span id="cRec"></span></label>
+          </div>
+        </div>
+
+        <div class="approval-note">
+          <i data-lucide="shield-check"></i>
+          <span id="tApprovalNote"></span>
+        </div>
+
+        <button type="submit" class="submit-btn" id="tSubmitBtn"></button>
+      </form>
+    </div>
+
+    <div id="addSuccessWrap" class="sent-box hidden">
+      <div class="sent-icon"><i data-lucide="check-circle-2" style="width:32px;height:32px"></i></div>
+      <h3 id="tSentTitle"></h3>
+      <p id="tSentDesc"></p>
+      <div class="sent-actions">
+        <a class="btn btn-wa" id="sentWaLink" href="#" target="_blank" rel="noopener" style="padding:14px">
+          <i data-lucide="message-circle"></i> <span id="tSentOpenWa"></span>
+        </a>
+        <button type="button" class="btn btn-ghost" id="sentCloseBtn" style="padding:13px"></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const ADMIN_WA = '94717262124';
+const SHEET_API_URL = 'https://script.google.com/macros/s/AKfycbz_Vj6yDDhH2gX6NH2XhOp1vM2AKp_2tcFDcN1hmBArl0A-GCBQe7RrQ_GQziuIEcqjpQ/exec';
+const LS = { favs:'slgaraj_favs_v3', theme:'slgaraj_theme_v3', loc:'slgaraj_loc_v3', lang:'slgaraj_lang_v3', sheetCache:'slgaraj_sheet_cache_v1' };
+const MAX_OSRM_TARGETS = 40; // Public OSRM table API batch limit safety
+
+const I18N = {
+  si: {
+    pageTitle: 'SLGaraj — විශ්වාසවන්ත ගරාජ් ජාලය',
+    brandSub: 'විශ්වාසවන්ත ගරාජ් ජාලය',
+    heroTitle: 'හදිසියකදී <b>විශ්වාසවන්ත</b>, <b>ළඟම ගරාජ් එක</b> තත්පරයකින් හොයාගන්න.',
+    nearbyBtn: 'මා අසල ළඟම ගරාජ් පෙන්වන්න (GPS)',
+    nearbyFound: 'ඔබ අසල ළඟම ගරාජ් පෙළගැස්විය ✓',
+    locFinding: 'ඔබේ ස්ථානය සොයමින්...',
+    locDefault: 'ඉත්තෑපාන සිට',
+    locActive: 'ඔබේ GPS සක්‍රීයයි ✓',
+    rangeTitle: 'දුර පරාසය තෝරන්න',
+    rangeAll: 'සියල්ල',
+    rangeWithin: (r) => `${r} km ඇතුළත`,
+    customKmPh: 'වෙනත් දුරක් (උදා: 7.5 km)',
+    applyBtn: 'යොදන්න',
+    toastBadRange: 'කරුණාකර 0.5 සිට 500 දක්වා වලංගු km ගණනක් දමන්න',
+    toastRangeSet: (r) => `${r} km ඇතුළත ගරාජ් පෙන්නනවා ✓`,
+    roadDistTag: 'මාර්ග දුර ✓',
+    straightDistTag: 'සරල දුර (≈)',
+    roadLoading: 'මාර්ග දුර ගණනය කරමින්...',
+    distLblRoad: 'මාර්ග දුර (පාර දිගේ)',
+    distLblStraight: 'සරල රේඛීය දුර',
+    minUnit: 'මිනි.',
+    searchPh: 'නම (Nimal / නිමල්), නගරය හෝ සේවාව සොයන්න...',
+    statsFound: (n) => `ගරාජ් <strong>${n}</strong> ක් හමුවිය`,
+    verifiedNet: 'VERIFIED NETWORK',
+    fAll: 'සියල්ල', fCar: '🚗 කාර් / වෑන්', fThree: '🛺 ත්‍රීවීල්', fBike: '🏍️ බයික්', f24: '⚡ 24/7 සේවාව', fRec: '🛠️ Recovery / Towing',
+    sortDist: 'ළඟම මුලින්', sortRate: 'ඉහළම ඇගයීම', sortName: 'නම අනුව',
+    open24Badge: '⚡ 24/7 විවෘතයි', recBadge: '🛠 Recovery / Towing', approxBadge: '≈ ආසන්න පිහිටීම',
+    noRating: 'ඇගයීම් නැත',
+    call: 'කෝල් කරන්න', wa: 'WhatsApp', mapDir: 'Google Maps හි පාර බලන්න',
+    fab: 'ගරාජ් එකක් දාන්න', verified: 'තහවුරු කළ', away: 'දුරින්',
+    hoursLbl: 'විවෘත වේලාවන්', phoneLbl: 'දුරකථන අංකය', serviceTimeLbl: 'සේවා කාලය',
+    hours24Val: '24 පැයම', hoursDayVal: 'වේලාව අනුව', servicesHead: 'ලබාදෙන සේවාවන්', vehiclesHead: 'වාහන වර්ග',
+    fallbackText: 'වෙනත් නොදන්න පළාතකද ඉන්නේ? අපේ ලිස්ට් එකේ නැති අවට ගරාජ් Google Maps හරහා බලාගන්න:',
+    fallbackBtn: 'Google Maps හරහා අවට ගරාජ් සොයන්න',
+    addTitle: 'අලුත් ගරාජ් එකක් යෝජනා කරන්න', addSub: 'දුරකථනයේ GPS ඔන් කරලා නිවැරදි තැන එවන්න',
+    lName: 'ගරාජ් නම *', phName: 'උදා: Amila Motors', lTown: 'නගරය *', phTown: 'උදා: ඉත්තෑපාන',
+    lPhone: 'දුරකථන අංකය *', lHours: 'විවෘත වේලාවන්', phHours: 'උදේ 8:00 – රාත්‍රී 7:00',
+    lPickLoc: 'මා ඉන්න ස්ථානය (Phone GPS) *',
+    gpsBtn: 'මා ඉන්න ස්ථානය ලබාගන්න (GPS)',
+    gpsBtnAgain: 'GPS ස්ථානය නැවත ගන්න',
+    gpsFetching: 'GPS ස්ථානය ලබාගනිමින්...',
+    gpsHint: 'ගරාජ් එක ළඟ සිට, ෆෝන් එකේ Location / GPS ඔන් කර ඉහත බොත්තම ඔබන්න.',
+    gpsGot: (acc) => `ස්ථානය ලබාගත්තා ✓ (නිවැරදිතාවය: ±${acc}m)`,
+    gpsPreview: 'Maps හි බලන්න',
+    gpsWeak: (acc) => `⚠️ GPS සංඥාව දුර්වලයි (±${acc}m). එළිමහනේ සිට නැවත ඔබන්න.`,
+    gpsRequired: 'කරුණාකර මුලින් "මා ඉන්න ස්ථානය ලබාගන්න (GPS)" බොත්තම ඔබන්න',
+    gpsErrDenied: 'Location permission අවහිර කරලා. Browser settings වලින් Location "Allow" කරන්න.',
+    gpsErrUnavail: 'GPS සංඥාව හමුවුණේ නෑ. ෆෝන් එකේ Location ඔන් කර නැවත උත්සාහ කරන්න.',
+    gpsErrTimeout: 'වේලාව ඉක්මවිය. එළිමහන් තැනක සිට නැවත ඔබන්න.',
+    gpsErrNoSupport: 'මේ browser එකේ GPS පහසුකම නැත.',
+    lVehicles: 'වාහන වර්ග', lServices: 'සේවාවන්', phServices: 'එන්ජින් රෙපෙයාර්, ඔයිල් මාරු කිරීම...',
+    lSpecial: 'විශේෂ සේවා', c24: '⚡ 24 පැයම විවෘතයි', cRec: '🛠️ Recovery / Towing සේවාව',
+    approvalNote: 'වැරදි තොරතුරු නැවැත්වීමට, ඔබ එවන දත්ත අප විසින් පරීක්ෂා කර අනුමත කළ පසු පමණක් SLGaraj ලැයිස්තුවට එකතු කෙරේ.',
+    submitBtn: 'අනුමැතිය සඳහා ඉදිරිපත් කරන්න',
+    sentTitle: 'ගරාජ් එක ලැබුණා! ✓',
+    sentDesc: 'ඔබේ ගරාජ් විස්තර සාර්ථකව අප වෙත ලැබුණා. පරීක්ෂා කර අනුමත කළ පසු එය SLGaraj ලැයිස්තුවට ස්වයංක්‍රීයව එකතු වේ.',
+    sentOpenWa: 'WhatsApp එකෙනුත් දැනුම් දෙන්න (අත්‍යවශ්‍ය නෑ)',
+    sentClose: 'හරි, වසන්න',
+    emptyTitle: 'ගැළපෙන ගරාජ් හමුවුණේ නෑ', emptyText: 'වෙනත් නගරයක් හෝ නමක් ටයිප් කරලා බලන්න.',
+    emptyRangeTitle: (r) => `${r} km ඇතුළත ගරාජ් හමුවුණේ නෑ`,
+    emptyRangeText: (d) => `ගැළපෙන ළඟම ගරාජ් එක ${d} km දුරින් ඇත.`,
+    showAllBtn: 'සියලුම ගරාජ් පෙන්වන්න',
+    toastFavAdd: 'ප්‍රියතම ලැයිස්තුවට එකතු කළා ❤️', toastFavRem: 'ප්‍රියතම ලැයිස්තුවෙන් ඉවත් කළා',
+    toastRequired: 'කරුණාකර නම, නගරය සහ දුරකථන අංකය ඇතුළත් කරන්න',
+    toastLocErr: 'GPS ස්ථානය ලබාගත නොහැකි විය',
+    vMapTag: { 'කාර්':'කාර්', 'වෑන්':'වෑන්', 'ත්‍රීවීල්':'ත්‍රීවීල්', 'බයික්':'බයික්' },
+    mapDragTip: 'ගරාජ් එක හරිම තැනට එන්න Map එක අදින්න',
+    mapPinSet: 'Map එකේ ස්ථානය තෝරාගත්තා ✓ ("Maps හි බලන්න" ඔබා තහවුරු කරන්න)',
+    mapGpsAdjust: (acc) => `GPS ස්ථානය ගත්තා ✓ (±${acc}m). අවශ්‍ය නම් Map එක ඇදලා හරිම තැනට තියන්න.`,
+    mapNoLeaflet: 'Map එක load වුණේ නෑ (internet / server check කරන්න). GPS බොත්තම වැඩ කරයි.'
+  },
+  en: {
+    pageTitle: 'SLGaraj — Trusted Garage Network',
+    brandSub: 'Trusted Garage Network',
+    heroTitle: 'Find the <b>nearest trusted</b>, fairly priced <b>garage</b> in seconds during any breakdown.',
+    nearbyBtn: 'Show Nearest Garages Near Me (GPS)',
+    nearbyFound: 'Sorted by nearest to you ✓',
+    locFinding: 'Getting your GPS location...',
+    locDefault: 'From Ittapana',
+    locActive: 'Your GPS active ✓',
+    rangeTitle: 'Select Distance Range',
+    rangeAll: 'All',
+    rangeWithin: (r) => `Within ${r} km`,
+    customKmPh: 'Custom km (e.g. 7.5)',
+    applyBtn: 'Apply',
+    toastBadRange: 'Enter a valid distance between 0.5 and 500 km',
+    toastRangeSet: (r) => `Showing garages within ${r} km ✓`,
+    roadDistTag: 'Road distance ✓',
+    straightDistTag: 'Straight-line (≈)',
+    roadLoading: 'Calculating road distance...',
+    distLblRoad: 'Road Distance (driving)',
+    distLblStraight: 'Straight-Line Distance',
+    minUnit: 'min',
+    searchPh: 'Search name (Nimal / නිමල්), town, or service...',
+    statsFound: (n) => `Found <strong>${n}</strong> garages`,
+    verifiedNet: 'VERIFIED NETWORK',
+    fAll: 'All', fCar: '🚗 Car / Van', fThree: '🛺 Three-Wheel', fBike: '🏍️ Bike', f24: '⚡ 24/7 Service', fRec: '🛠️ Recovery / Towing',
+    sortDist: 'Nearest First', sortRate: 'Highest Rated', sortName: 'By Name',
+    open24Badge: '⚡ Open 24/7', recBadge: '🛠 Recovery / Towing', approxBadge: '≈ Approx. pin',
+    noRating: 'No rating',
+    call: 'Call Now', wa: 'WhatsApp', mapDir: 'Open Directions in Google Maps',
+    fab: 'Add Garage', verified: 'Verified', away: 'away',
+    hoursLbl: 'Opening Hours', phoneLbl: 'Phone', serviceTimeLbl: 'Service Time',
+    hours24Val: '24 Hours', hoursDayVal: 'By schedule', servicesHead: 'Services Offered', vehiclesHead: 'Vehicle Types',
+    fallbackText: 'Stuck in another area? Search nearby garages directly on Google Maps:',
+    fallbackBtn: 'Find Nearby Garages on Google Maps',
+    addTitle: 'Submit a Garage for Approval', addSub: 'Turn on phone GPS and share the exact coordinates',
+    lName: 'Garage Name *', phName: 'e.g. Amila Motors', lTown: 'Town *', phTown: 'e.g. Ittapana',
+    lPhone: 'Phone Number *', lHours: 'Opening Hours', phHours: '8:00 AM – 7:00 PM',
+    lPickLoc: 'My Current Location (Phone GPS) *',
+    gpsBtn: 'Get My Current Location (GPS)',
+    gpsBtnAgain: 'Refresh GPS Location',
+    gpsFetching: 'Getting GPS coordinates...',
+    gpsHint: 'Stand at the garage, enable Location/GPS on your phone, and tap the button above.',
+    gpsGot: (acc) => `Location captured ✓ (Accuracy: ±${acc}m)`,
+    gpsPreview: 'Check on Maps',
+    gpsWeak: (acc) => `⚠️ Weak GPS signal (±${acc}m). Try again outdoors for better accuracy.`,
+    gpsRequired: 'Please tap "Get My Current Location (GPS)" first',
+    gpsErrDenied: 'Location permission denied. Allow Location in your browser settings.',
+    gpsErrUnavail: 'GPS signal unavailable. Enable phone Location and try again.',
+    gpsErrTimeout: 'GPS request timed out. Step outdoors and try again.',
+    gpsErrNoSupport: 'GPS is not supported by this browser.',
+    lVehicles: 'Vehicle Types', lServices: 'Services', phServices: 'Engine repair, oil change...',
+    lSpecial: 'Special Services', c24: '⚡ Open 24 Hours', cRec: '🛠️ Recovery / Towing Service',
+    approvalNote: 'To prevent inaccurate listings, submissions are reviewed and approved by our admin before appearing publicly.',
+    submitBtn: 'Submit for Approval',
+    sentTitle: 'Garage Submitted! ✓',
+    sentDesc: 'Your garage details have been saved successfully. Once reviewed and approved, they will appear on SLGaraj automatically.',
+    sentOpenWa: 'Also notify on WhatsApp (optional)',
+    sentClose: 'Done, Close',
+    emptyTitle: 'No matching garages found', emptyText: 'Try another search term or check Google Maps below.',
+    emptyRangeTitle: (r) => `No garages within ${r} km`,
+    emptyRangeText: (d) => `The nearest matching garage is ${d} km away.`,
+    showAllBtn: 'Show All Garages',
+    toastFavAdd: 'Added to favorites ❤️', toastFavRem: 'Removed from favorites',
+    toastRequired: 'Please enter Garage Name, Town, and Phone Number',
+    toastLocErr: 'Could not get GPS location',
+    vMapTag: { 'කාර්':'Car', 'වෑන්':'Van', 'ත්‍රීවීල්':'Three-Wheel', 'බයික්':'Bike' },
+    mapDragTip: 'Drag the map to pin the exact garage spot',
+    mapPinSet: 'Pin placed on map ✓ (Tap "Check on Maps" to verify)',
+    mapGpsAdjust: (acc) => `GPS captured ✓ (±${acc}m). Drag map if you need to fine-tune.`,
+    mapNoLeaflet: 'Map failed to load (check internet/server). GPS button still works.'
+  },
+  ta: {
+    pageTitle: 'SLGaraj — நம்பகமான கராஜ் வலையமைப்பு',
+    brandSub: 'நம்பகமான கராஜ் வலையமைப்பு',
+    heroTitle: 'அவசர நேரத்தில் <b>நம்பகமான</b> <b>அருகிலுள்ள கராஜை</b> நொடிகளில் கண்டறியுங்கள்.',
+    nearbyBtn: 'அருகிலுள்ள கராஜ்களைக் காட்டு (GPS)',
+    nearbyFound: 'அருகிலுள்ள கராஜ்கள் வரிசைப்படுத்தப்பட்டன ✓',
+    locFinding: 'உங்கள் இடத்தைத் தேடுகிறது...',
+    locDefault: 'இத்தாபனவிலிருந்து',
+    locActive: 'உங்கள் GPS செயலில் உள்ளது ✓',
+    rangeTitle: 'தூர வரம்பைத் தேர்ந்தெடுக்கவும்',
+    rangeAll: 'அனைத்தும்',
+    rangeWithin: (r) => `${r} kmக்குள்`,
+    customKmPh: 'தனிப்பயன் km (எ.கா: 7.5)',
+    applyBtn: 'பொருத்து',
+    toastBadRange: '0.5 முதல் 500 வரை சரியான km எண்ணை உள்ளிடவும்',
+    toastRangeSet: (r) => `${r} kmக்குள் உள்ள கராஜ்கள் ✓`,
+    roadDistTag: 'சாலைத் தூரம் ✓',
+    straightDistTag: 'நேர்க்கோட்டு தூரம் (≈)',
+    roadLoading: 'சாலைத் தூரம் கணக்கிடப்படுகிறது...',
+    distLblRoad: 'சாலைத் தூரம்',
+    distLblStraight: 'நேர்க்கோட்டு தூரம்',
+    minUnit: 'நிமி.',
+    searchPh: 'பெயர் (Nimal / நிமல்), நகரம் அல்லது சேவை...',
+    statsFound: (n) => `<strong>${n}</strong> கராஜ்கள் கண்டறியப்பட்டன`,
+    verifiedNet: 'VERIFIED NETWORK',
+    fAll: 'அனைத்தும்', fCar: '🚗 கார் / வேன்', fThree: '🛺 முச்சக்கர வண்டி', fBike: '🏍️ பைக்', f24: '⚡ 24/7 சேவை', fRec: '🛠️ Recovery / Towing',
+    sortDist: 'அருகிலுள்ளவை', sortRate: 'உயர் மதிப்பீடு', sortName: 'பெயர் வரிசை',
+    open24Badge: '⚡ 24/7 திறந்திருக்கும்', recBadge: '🛠 Recovery / Towing', approxBadge: '≈ தோராய இடம்',
+    noRating: 'மதிப்பீடு இல்லை',
+    call: 'அழைக்க', wa: 'WhatsApp', mapDir: 'Google Maps இல் வழியைப் பார்க்க',
+    fab: 'கராஜ் சேர்க்க', verified: 'உறுதிப்படுத்தப்பட்டது', away: 'தூரத்தில்',
+    hoursLbl: 'திறக்கும் நேரம்', phoneLbl: 'தொலைபேசி', serviceTimeLbl: 'சேவை நேரம்',
+    hours24Val: '24 மணிநேரம்', hoursDayVal: 'நேரப்படி', servicesHead: 'வழங்கப்படும் சேவைகள்', vehiclesHead: 'வாகன வகைகள்',
+    fallbackText: 'வேறு பகுதியில் உள்ளீர்களா? Google Maps மூலம் அருகிலுள்ள கராஜ்களைத் தேடுங்கள்:',
+    fallbackBtn: 'Google Maps இல் அருகிலுள்ள கராஜ்களைத் தேடுங்கள்',
+    addTitle: 'கராஜ் விவரத்தை அனுப்பவும்', addSub: 'போனில் GPS ஆன் செய்து சரியான இடத்தை அனுப்பவும்',
+    lName: 'கராஜ் பெயர் *', phName: 'எ.கா: Amila Motors', lTown: 'நகரம் *', phTown: 'எ.கா: இத்தாபன',
+    lPhone: 'தொலைபேசி எண் *', lHours: 'திறக்கும் நேரம்', phHours: '8:00 AM – 7:00 PM',
+    lPickLoc: 'எனது தற்போதைய இடம் (Phone GPS) *',
+    gpsBtn: 'எனது GPS இடத்தைப் பெறுக',
+    gpsBtnAgain: 'GPS இடத்தைப் புதுப்பிக்கவும்',
+    gpsFetching: 'GPS இடம் பெறப்படுகிறது...',
+    gpsHint: 'கராஜின் அருகில் நின்று, போனில் Location/GPS ஆன் செய்து மேலுள்ள பொத்தானை அழுத்தவும்.',
+    gpsGot: (acc) => `இடம் பெறப்பட்டது ✓ (துல்லியம்: ±${acc}m)`,
+    gpsPreview: 'Maps இல் பார்க்க',
+    gpsWeak: (acc) => `⚠️ GPS சிக்னல் குறைவு (±${acc}m). வெளியில் நின்று மீண்டும் முயலவும்.`,
+    gpsRequired: 'முதலில் GPS இடத்தைப் பெறுக பொத்தானை அழுத்தவும்',
+    gpsErrDenied: 'Location அனுமதி மறுக்கப்பட்டது. Browser settings இல் அனுமதிக்கவும்.',
+    gpsErrUnavail: 'GPS சிக்னல் கிடைக்கவில்லை. போனில் Location ஆன் செய்து மீண்டும் முயலவும்.',
+    gpsErrTimeout: 'நேரம் முடிந்தது. வெளியில் நின்று மீண்டும் முயலவும்.',
+    gpsErrNoSupport: 'இந்த browser இல் GPS வசதி இல்லை.',
+    lVehicles: 'வாகன வகைகள்', lServices: 'சேவைகள்', phServices: 'என்ஜின் பழுது, ஆயில் மாற்றம்...',
+    lSpecial: 'சிறப்புச் சேவைகள்', c24: '⚡ 24 மணிநேரம்', cRec: '🛠️ Recovery / Towing சேவை',
+    approvalNote: 'தவறான தகவல்களைத் தவிர்க்க, நீங்கள் அனுப்பும் விவரங்கள் நிர்வாகியால் சரிபார்க்கப்பட்டு அங்கீகரிக்கப்பட்ட பின்பே பட்டியலில் சேர்க்கப்படும்.',
+    submitBtn: 'அனுமதிக்காகச் சமர்ப்பிக்கவும்',
+    sentTitle: 'கராஜ் விவரம் பெறப்பட்டது! ✓',
+    sentDesc: 'உங்கள் கராஜ் விவரங்கள் வெற்றிகரமாகச் சேமிக்கப்பட்டன. சரிபார்த்து அங்கீகரிக்கப்பட்டதும் SLGaraj பட்டியலில் தானாகச் சேர்க்கப்படும்.',
+    sentOpenWa: 'WhatsApp மூலமும் தெரிவிக்க (விருப்பத்திற்கு)',
+    sentClose: 'சரி, மூடவும்',
+    emptyTitle: 'கராஜ்கள் கிடைக்கவில்லை', emptyText: 'வேறு பெயர் அல்லது நகரத்தைத் தேடுங்கள்.',
+    emptyRangeTitle: (r) => `${r} kmக்குள் கராஜ்கள் இல்லை`,
+    emptyRangeText: (d) => `அருகிலுள்ள கராஜ் ${d} km தூரத்தில் உள்ளது.`,
+    showAllBtn: 'அனைத்து கராஜ்களையும் காட்டு',
+    toastFavAdd: 'விருப்பப்பட்டியலில் சேர்க்கப்பட்டது ❤️', toastFavRem: 'விருப்பப்பட்டியலிலிருந்து நீக்கப்பட்டது',
+    toastRequired: 'பெயர், நகரம் மற்றும் தொலைபேசி எண்ணை உள்ளிடவும்',
+    toastLocErr: 'GPS இருப்பிடத்தைப் பெற முடியவில்லை',
+    vMapTag: { 'කාර්':'கார்', 'වෑන්':'வேன்', 'ත්‍රීවීල්':'முச்சக்கர வண்டி', 'බයික්':'பைக்' },
+    mapDragTip: 'கராஜின் சரியான இடத்திற்கு வரைபடத்தை நகர்த்தவும்',
+    mapPinSet: 'வரைபடத்தில் இடம் தேர்ந்தெடுக்கப்பட்டது ✓ ("Maps இல் பார்க்க" அழுத்தவும்)',
+    mapGpsAdjust: (acc) => `GPS பெறப்பட்டது ✓ (±${acc}m). தேவையானால் வரைபடத்தை நகர்த்திச் சரிசெய்யவும்.`,
+    mapNoLeaflet: 'வரைபடம் ஏற்றப்படவில்லை. GPS பொத்தான் இன்னும் வேலை செய்கிறது.'
+  }
+};
+
+const PHOTOS = [
+  ['https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?w=900&q=80','https://images.unsplash.com/photo-1517524008697-84bbe3c3fd98?w=900&q=80'],
+  ['https://images.unsplash.com/photo-1558981403-c5f9899a28bc?w=900&q=80','https://images.unsplash.com/photo-1568772585407-9361f9bf3a87?w=900&q=80'],
+  ['https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?w=900&q=80','https://images.unsplash.com/photo-1530046339160-ce3e530c7d2f?w=900&q=80'],
+  ['https://images.unsplash.com/photo-1625047509168-a7026f36de04?w=900&q=80','https://images.unsplash.com/photo-1580273916550-e323be2ae537?w=900&q=80']
+];
+
+/* ============================================================
+   APPROVED GARAGES ONLY (ADMIN PASTES NEW APPROVED ENTRIES HERE)
+   20 Verified Garages — Ittapana, Mathugama, Aluthgama, Beruwala, Bentota
+   ============================================================ */
+const SEED_GARAGES = [
+  /* === ITTAPANA AREA === */
+  {
+    id:'g1', name:'Amila Motors', town:'ඉත්තෑපාන (Ittapana South)',
+    address:'Ittapana South, Ittapane',
+    keywords:'amila motors අමිල මෝටර්ස් அமில ittapana ittapane ඉත්තෑපාන இத்தாபன general vehicle repair car threewheel three wheel bike',
+    vehicles:['කාර්','ත්‍රීවීල්','බයික්'],
+    services:'General vehicle repair / සියලුම වාහන අලුත්වැඩියා සේවා.',
+    hours:'වේලාව සඳහන් නැත', phone:'0777676643',
+    rating:5.0, reviews:2, verified:true, open24:false, recovery:false, approxCoord:true,
+    lat:6.41, lng:80.08, photos: PHOTOS[0]
+  },
+  {
+    id:'g2', name:'Ushan Motors Ittapana', town:'ඉත්තෑපාන (Ittapane)',
+    address:'C3GV+FPP, Ittapane',
+    keywords:'ushan motors උෂාන් මෝටර්ස් ittapana ittapane ඉත්තෑපාන இத்தாபன bike motorcycle repair බයික් 24/7',
+    vehicles:['බයික්'],
+    services:'Motorcycle repair (Open 24 Hours) / යතුරුපැදි අලුත්වැඩියා (24 පැයම).',
+    hours:'Mon–Sun: Open 24 hours', phone:'0786586966',
+    rating:null, reviews:0, verified:true, open24:true, recovery:false, approxCoord:false,
+    lat:6.42621, lng:80.09433, photos: PHOTOS[1]
+  },
+
+  /* === MATHUGAMA & WELIPENNA AREA === */
+  {
+    id:'g6', name:'Lakshitha Garage', town:'වැලිපැන්න (Welipenna)',
+    address:'F33V+R6P, Welipenna',
+    keywords:'lakshitha garage ලක්ෂිත ගරාජ් welipenna වැලිපැන්න mathugama matugama මතුගම highway breakdown recovery car repair 24/7',
+    vehicles:['කාර්','වෑන්'],
+    services:'Car repair & breakdown assistance (near highway service area) / අධිවේගී මාර්ගය අසල හදිසි රිකවරි සහ කාර් අලුත්වැඩියා.',
+    hours:'Mon–Sun: Open 24 hours', phone:'0760269750',
+    rating:5.0, reviews:12, verified:true, open24:true, recovery:true, approxCoord:false,
+    lat:6.45459, lng:80.09308, photos: PHOTOS[2]
+  },
+  {
+    id:'g7', name:'DD Motors', town:'අලුත්ගම - මතුගම පාර',
+    address:'Aluthgama - Mathugama Rd',
+    keywords:'dd motors ඩීඩී මෝටර්ස් aluthgama mathugama matugama අලුත්ගම මතුගම மத்துகம 24/7 general vehicle repair',
+    vehicles:['කාර්','වෑන්','ත්‍රීවීල්'],
+    services:'General vehicle repair (Open 24 Hours) / සියලුම වාහන අලුත්වැඩියා (24 පැයම).',
+    hours:'Mon–Sun: Open 24 hours', phone:'0774478185',
+    rating:5.0, reviews:2, verified:true, open24:true, recovery:false, approxCoord:true,
+    lat:6.45, lng:80.09, photos: PHOTOS[0]
+  },
+  {
+    id:'g8', name:'Chanuka Motores (Garage)', town:'මතුගම (Matugama)',
+    address:'C3XC+568, Aluthgama - Mathugama Rd, Matugama',
+    keywords:'chanuka motores motors චානුක මෝටර්ස් mathugama matugama aluthgama මතුගම மத்துகம 24/7 garage',
+    vehicles:['කාර්','වෑන්','ත්‍රීවීල්'],
+    services:'General garage (Open 24 Hours) / සියලුම වාහන අලුත්වැඩියා (24 පැයම).',
+    hours:'Mon–Sun: Open 24 hours', phone:'0776308536',
+    rating:5.0, reviews:3, verified:true, open24:true, recovery:false, approxCoord:false,
+    lat:6.44791, lng:80.07058, photos: PHOTOS[3]
+  },
+  {
+    id:'g9', name:'NAWODA AUTO GARAGE', town:'වැත්තෑව, මතුගම (Weththewa)',
+    address:'G4GH+54R Weththewa, Matugama',
+    keywords:'nawoda auto garage නවෝදා ඔටෝ ගරාජ් weththewa වැත්තෑව mathugama matugama මතුගම மத்துகம parts sourcing 24/7',
+    vehicles:['කාර්','වෑන්'],
+    services:'Vehicle repair & parts sourcing (appointments recommended) / වාහන අලුත්වැඩියා සහ අමතර කොටස් සැපයීම (24 පැයම).',
+    hours:'Mon–Sun: Open 24 hours', phone:'0755399703',
+    rating:4.7, reviews:15, verified:true, open24:true, recovery:false, approxCoord:false,
+    lat:6.52549, lng:80.12777, photos: PHOTOS[2]
+  },
+  {
+    id:'g10', name:'Auto MasTer (Auto gearbox repair)', town:'මතුගම (Matugama)',
+    address:'430 B304, Matugama',
+    keywords:'auto master ඔටෝ මාස්ටර් gearbox automatic gear box ගියර් බොක්ස් mathugama matugama මතුගම மத்துகம 24/7',
+    vehicles:['කාර්','වෑන්'],
+    services:'Automatic gearbox repair specialist / ස්වයංක්‍රීය ගියර් බොක්ස් (Auto Gearbox) අලුත්වැඩියා විශේෂඥ.',
+    hours:'Mon–Sun: Open 24 hours', phone:'0777840053',
+    rating:4.0, reviews:15, verified:true, open24:true, recovery:false, approxCoord:true,
+    lat:6.52, lng:80.07, photos: PHOTOS[0]
+  },
+  {
+    id:'g11', name:'Harsha Garage', town:'මතුගම (Matugama)',
+    address:'G4M7+6G3, Matugama',
+    keywords:'harsha garage හර්ෂ ගරාජ් mathugama matugama මතුගම மத்துகம general garage 24/7',
+    vehicles:['කාර්','වෑන්','ත්‍රීවීල්'],
+    services:'General garage (Open 24 Hours) / සියලුම වාහන අලුත්වැඩියා (24 පැයම).',
+    hours:'Mon–Sun: Open 24 hours', phone:'0762087696',
+    rating:null, reviews:0, verified:true, open24:true, recovery:false, approxCoord:false,
+    lat:6.53301, lng:80.11380, photos: PHOTOS[3]
+  },
+  {
+    id:'g12', name:'Mathugama Auto Care', town:'මතුගම (Matugama)',
+    address:'G4F3+CR9, Kalutara-Matugama Rd, Matugama',
+    keywords:'mathugama matugama auto care මතුගම ඔටෝ කෙයාර් மத்துகம kalutara road servicing repair',
+    vehicles:['කාර්','වෑන්'],
+    services:'Vehicle servicing & repair / වාහන සර්විස් කිරීම සහ අලුත්වැඩියා.',
+    hours:'වේලාව සඳහන් නැත', phone:'0752246113',
+    rating:4.5, reviews:12, verified:true, open24:false, recovery:false, approxCoord:false,
+    lat:6.52354, lng:80.10461, photos: PHOTOS[2]
+  },
+  {
+    id:'g13', name:'S&A Vehicle Garage', town:'මතුගම (Matugama)',
+    address:'Matugama 12100',
+    keywords:'s&a s and a vehicle garage එස් ඇන්ඩ් ඒ mathugama matugama මතුගම மத்துகம text sms',
+    vehicles:['කාර්','වෑන්','ත්‍රීවීල්'],
+    services:'Vehicle garage (text-message inquiries) / වාහන ගරාජ් සේවා (කෙටි පණිවිඩ මඟින් විමසන්න).',
+    hours:'Mon–Sun: 8:30 AM – 6:00 PM', phone:'0771667894',
+    rating:5.0, reviews:1, verified:true, open24:false, recovery:false, approxCoord:true,
+    lat:6.50, lng:80.12, photos: PHOTOS[0]
+  },
+  {
+    id:'g14', name:'Gamini Motors (Yamaha Service Centre)', town:'පන්තිය, මතුගම (Pantiya)',
+    address:'G4H2+2H4, Kalutara road, Pantiya, Matugama',
+    keywords:'gamini motors ගාමිණී මෝටර්ස් yamaha යමහා service centre pantiya පන්තිය mathugama matugama මතුගම மத்துகம bike motorcycle බයික්',
+    vehicles:['බයික්'],
+    services:'Authorized Yamaha service center (various motorcycles; call ahead recommended) / බලයලත් Yamaha යතුරුපැදි සේවා මධ්‍යස්ථානය.',
+    hours:'Mon: 12–6 AM | Tue: 8 AM–12 AM | Wed–Sun: 12–6 AM, 8 AM–12 AM', phone:'0775922690',
+    rating:4.7, reviews:14, verified:true, open24:false, recovery:false, approxCoord:false,
+    lat:6.52751, lng:80.10145, photos: PHOTOS[1]
+  },
+  {
+    id:'g17', name:'Jagath Motors', town:'මතුගම (Matugama)',
+    address:'G499+PJ2, Matugama',
+    keywords:'jagath motors ජගත් මෝටර්ස් mathugama matugama මතුගම மத்துகம bike motorcycle workshop බයික්',
+    vehicles:['බයික්'],
+    services:'Motorcycle repair workshop / යතුරුපැදි අලුත්වැඩියා වැඩපොළ.',
+    hours:'වේලාව සඳහන් නැත', phone:'0769047758',
+    rating:5.0, reviews:1, verified:true, open24:false, recovery:false, approxCoord:false,
+    lat:6.51926, lng:80.11902, photos: PHOTOS[1]
+  },
+
+  /* === ALUTHGAMA AREA === */
+  {
+    id:'g19', name:'M L Auto Service', town:'කීරන්තිඩිය, අලුත්ගම (Keeranthidiya)',
+    address:'Keeranthidiya, Aluthgama 12080',
+    keywords:'m l ml auto service එම් එල් ඔටෝ keeranthidiya කීරන්තිඩිය aluthgama අලුත්ගම அளுத்கம 24/7',
+    vehicles:['කාර්','වෑන්'],
+    services:'Auto service (Open 24 Hours) / වාහන සේවා (24 පැයම).',
+    hours:'Mon–Sun: Open 24 hours', phone:'0706666378',
+    rating:5.0, reviews:2, verified:true, open24:true, recovery:false, approxCoord:true,
+    lat:6.48, lng:80.05, photos: PHOTOS[2]
+  },
+  {
+    id:'g20', name:'Nimal Motors Aluthgama', town:'අලුත්ගම (Aluthgama)',
+    address:'No 321/2 Galle Rd, Aluthgama 12080',
+    keywords:'nimal motors නිමල් මෝටර්ස් நிமல் aluthgama අලුත්ගම அளுத்கம galle road general vehicle repair',
+    vehicles:['කාර්','වෑන්','ත්‍රීවීල්'],
+    services:'General vehicle repair / සියලුම වාහන අලුත්වැඩියා සේවා.',
+    hours:'Mon–Sun: 9:00 AM – 5:00 PM', phone:'0717286020',
+    rating:5.0, reviews:6, verified:true, open24:false, recovery:false, approxCoord:true,
+    lat:6.43, lng:80.00, photos: PHOTOS[0]
+  },
+  {
+    id:'g23', name:'Veloce moto', town:'අලුත්ගම (Aluthgama)',
+    address:'433 Galle - Colombo Rd, Aluthgama 12080',
+    keywords:'veloce moto වෙලෝස් මොටෝ aluthgama අලුත්ගම அளுத்கம galle colombo road bike motorcycle repair බයික්',
+    vehicles:['බයික්'],
+    services:'Motorcycle repair / යතුරුපැදි අලුත්වැඩියා සේවා.',
+    hours:'Mon–Sun: 8:30 AM – 6:00 PM', phone:'0741813772',
+    rating:5.0, reviews:2, verified:true, open24:false, recovery:false, approxCoord:true,
+    lat:6.44, lng:80.00, photos: PHOTOS[1]
+  },
+  {
+    id:'g24', name:'Road Star (Authorized Yamaha Dealer)', town:'අලුත්ගම (Aluthgama)',
+    address:'Galle - Colombo Rd, Aluthgama',
+    keywords:'road star රෝඩ් ස්ටාර් yamaha යමහා dealer aluthgama අලුත්ගම அளுத்கம bike motorcycle බයික් card nfc',
+    vehicles:['බයික්'],
+    services:'Authorized Yamaha dealer & motorcycle repair (appointment required; cards/NFC accepted).',
+    hours:'Mon–Sun: 8:30 AM – 6:00 PM', phone:'0766612349',
+    rating:4.9, reviews:91, verified:true, open24:false, recovery:false, approxCoord:true,
+    lat:6.43, lng:80.00, photos: PHOTOS[1]
+  },
+  {
+    id:'g25', name:'Anjo Motors', town:'දර්ගා නගරය, අලුත්ගම (Dharga Town)',
+    address:'No.48/A Marikkar street Dhrga Town, Aluthgama 12090',
+    keywords:'anjo motors අන්ජෝ මෝටර්ස් dharga dhrga town දර්ගා නගරය aluthgama අලුත්ගම அளுத்கம bike motorcycle බයික්',
+    vehicles:['බයික්'],
+    services:'Motorcycle repair / යතුරුපැදි අලුත්වැඩියා සේවා.',
+    hours:'Mon–Thu, Sat–Sun: 9 AM–10 PM | Fri: 9–11 AM, 3–10 PM', phone:'0723498618',
+    rating:5.0, reviews:2, verified:true, open24:false, recovery:false, approxCoord:true,
+    lat:6.44, lng:80.02, photos: PHOTOS[1]
+  },
+  {
+    id:'g26', name:'Rasika Motors', town:'අලුත්ගම (Aluthgama)',
+    address:'204 Colombo - Galle - Hambantota - Wellawaya Hwy, Aluthgama 00300',
+    keywords:'rasika motors රසික මෝටර්ස් aluthgama අලුත්ගම அளுத்கம helmet accessories oil change battery bike බයික් card nfc',
+    vehicles:['බයික්'],
+    services:'Helmet/motorcycle accessories shop, oil changes & battery recycling (cards/NFC accepted).',
+    hours:'Mon–Fri: 8:30 AM – 7:00 PM | Sat–Sun: 9:00 AM – 6:00 PM', phone:'0728830077',
+    rating:4.7, reviews:74, verified:true, open24:false, recovery:false, approxCoord:true,
+    lat:6.44, lng:79.99, photos: PHOTOS[3]
+  },
+
+  /* === BORDER AREAS (BERUWALA & BENTOTA) === */
+  {
+    id:'g27', name:'Rasanga Motors', town:'බේරුවල (Beruwala)',
+    address:'126 Aluthgama - Mathugama Yatadola Rd, Beruwala',
+    keywords:'rasanga motors රසංග මෝටර්ස් beruwala බේරුවල aluthgama mathugama yatadola tinkering welding painting ටින්කරින් පේන්ටින්',
+    vehicles:['කාර්','වෑන්','ත්‍රීවීල්'],
+    services:'General repair, tinkering, welding & painting / සාමාන්‍ය අලුත්වැඩියා, ටින්කරින්, වෙල්ඩින් සහ පේන්ටින්.',
+    hours:'Mon: 12–6 AM, 8 AM–6 PM | Tue: 8 AM–12 AM | Wed–Sun: 12–6 AM, 8 AM–12 AM', phone:'0775102896',
+    rating:4.9, reviews:7, verified:true, open24:false, recovery:false, approxCoord:true,
+    lat:6.45, lng:80.02, photos: PHOTOS[3]
+  },
+  {
+    id:'g28', name:'AUTO ZOONE (Hybrid & Non Hybrid repair)', town:'බෙන්තොට (Bentota)',
+    address:'Angagoda, 42 Galle Rd, Bentota',
+    keywords:'auto zoone zone ඔටෝ සෝන් hybrid non hybrid හයිබ්‍රිඩ් bentota බෙන්තොට angagoda galle road 24/7',
+    vehicles:['කාර්','වෑන්'],
+    services:'Hybrid & non-hybrid vehicle repair (Open 24 Hours) / හයිබ්‍රිඩ් සහ සාමාන්‍ය වාහන අලුත්වැඩියා (24 පැයම).',
+    hours:'Mon–Sun: Open 24 hours', phone:'0783038987',
+    rating:5.0, reviews:4, verified:true, open24:true, recovery:false, approxCoord:true,
+    lat:6.42, lng:80.00, photos: PHOTOS[2]
+  }
+];
+
+function loadJSON(k, fb){ try{ const v = JSON.parse(localStorage.getItem(k)); return v ?? fb; }catch(e){ return fb; } }
+function saveJSON(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+function hasValidPhoneAndCoords(g){
+  return Boolean(String(g.phone || '').trim()) && Number.isFinite(Number(g.lat)) && Number.isFinite(Number(g.lng));
+}
+function jsStr(s){
+  return String(s || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r?\n/g, ' ').trim();
+}
+function escHtml(s){
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function safeTel(p){
+  return String(p ?? '').replace(/[^+\d]/g, '');
+}
+function safeImgUrl(u){
+  const s = String(u ?? '').trim();
+  return /^https?:\/\//i.test(s) ? s : PHOTOS[0][0];
+}
+
+let lang = loadJSON(LS.lang, 'si'); if (!I18N[lang]) lang = 'si';
+let garages = [...SEED_GARAGES];
+let favorites = new Set(loadJSON(LS.favs, []));
+let state = { filter:'all', query:'', sort:'distance', radius:null }; // radius in km, or null = all
+let userLoc = loadJSON(LS.loc, { lat:6.42621, lng:80.09433, custom:false });
+
+/* Actual road distance cache via OSRM (falls back seamlessly to Haversine) */
+let roadData = new Map(); // garageId -> { km, mins }
+let roadKey = '';
+let roadStatus = 'straight'; // 'straight' | 'loading' | 'road'
+let roadAbort = null;
+
+/* Form GPS capture & map picker state */
+let formGps = null; // { lat, lng, acc, source }
+let formGpsError = '';
+let pickerMap = null;
+let pickerAccCircle = null;
+let mapUserInteracted = false;
+
+function initOrRefreshPickerMap(){
+  const wrap = document.getElementById('pinMapWrap');
+  if (!window.L){
+    wrap.classList.add('hidden');
+    if (!formGps && !formGpsError){
+      formGpsError = t().mapNoLeaflet;
+      updateFormGpsUI();
+    }
+    return;
+  }
+  wrap.classList.remove('hidden');
+
+  const startLat = formGps ? formGps.lat : userLoc.lat;
+  const startLng = formGps ? formGps.lng : userLoc.lng;
+  const startZoom = formGps ? 18 : (userLoc.custom ? 16 : 14);
+
+  if (!pickerMap){
+    pickerMap = L.map('pickerMap', {
+      center: [startLat, startLng],
+      zoom: startZoom,
+      maxZoom: 19,
+      zoomControl: true
+    });
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      referrerPolicy: 'strict-origin-when-cross-origin',
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(pickerMap);
+
+    L.DomEvent.disableClickPropagation(document.getElementById('mapRecenterBtn'));
+
+    pickerMap.on('dragstart', () => {
+      mapUserInteracted = true;
+    });
+    pickerMap.on('movestart', () => {
+      wrap.classList.add('dragging');
+    });
+    pickerMap.on('click', (ev) => {
+      mapUserInteracted = true;
+      pickerMap.panTo(ev.latlng, { animate: true });
+    });
+    pickerMap.on('moveend', () => {
+      wrap.classList.remove('dragging');
+      if (!mapUserInteracted) return;
+      mapUserInteracted = false;
+
+      const c = pickerMap.getCenter();
+      formGps = { lat: c.lat, lng: c.lng, acc: null, source: 'map' };
+      formGpsError = '';
+      if (pickerAccCircle){
+        pickerMap.removeLayer(pickerAccCircle);
+        pickerAccCircle = null;
+      }
+      updateFormGpsUI();
+      lucide.createIcons();
+    });
+  } else {
+    pickerMap.setView([startLat, startLng], startZoom, { animate: false });
+  }
+
+  // Crucial: fix grey tiles inside a bottom-sheet modal animation
+  setTimeout(() => pickerMap && pickerMap.invalidateSize(), 60);
+  setTimeout(() => pickerMap && pickerMap.invalidateSize(), 340);
+}
+
+function flyPickerToGps(lat, lng, acc){
+  if (!pickerMap) return;
+  mapUserInteracted = false; // preserve real GPS accuracy
+  pickerMap.setView([lat, lng], 18, { animate: true });
+  if (pickerAccCircle){
+    pickerMap.removeLayer(pickerAccCircle);
+    pickerAccCircle = null;
+  }
+  if (Number.isFinite(acc) && acc > 0){
+    pickerAccCircle = L.circle([lat, lng], {
+      radius: acc,
+      color: '#38bdf8',
+      weight: 1.5,
+      fillColor: '#38bdf8',
+      fillOpacity: 0.14
+    }).addTo(pickerMap);
+  }
+}
+
+function t(){ return I18N[lang]; }
+function normalizeText(s){ return String(s || '').toLowerCase().replace(/\s+/g,' ').trim(); }
+
+function haversine(a,b,c,d){
+  const R=6371, dLat=(c-a)*Math.PI/180, dLng=(d-b)*Math.PI/180;
+  const h=Math.sin(dLat/2)**2 + Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(dLng/2)**2;
+  return R*2*Math.atan2(Math.sqrt(h), Math.sqrt(1-h));
+}
+function straightDistTo(g){ return haversine(userLoc.lat, userLoc.lng, Number(g.lat), Number(g.lng)); }
+function distInfo(g){
+  const r = roadData.get(g.id);
+  if (r && Number.isFinite(r.km)) return { km: r.km, mins: r.mins, isRoad: true };
+  return { km: straightDistTo(g), mins: null, isRoad: false };
+}
+
+function updateDistBadge(){
+  const L = t();
+  const badge = document.getElementById('distBadge');
+  const txt = document.getElementById('tDistBadge');
+  badge.classList.remove('road', 'loading');
+  if (roadStatus === 'loading'){
+    badge.classList.add('loading');
+    txt.textContent = L.roadLoading;
+  } else if (roadStatus === 'road'){
+    badge.classList.add('road');
+    txt.textContent = L.roadDistTag;
+  } else {
+    txt.textContent = L.straightDistTag;
+  }
+}
+
+async function fetchRoadDistances(force = false){
+  const key = `${userLoc.lat.toFixed(4)},${userLoc.lng.toFixed(4)}`;
+  if (!force && key === roadKey && roadStatus === 'road') return;
+  if (roadAbort){ roadAbort.abort(); roadAbort = null; }
+
+  const targets = garages
+    .filter(hasValidPhoneAndCoords)
+    .sort((a,b) => straightDistTo(a) - straightDistTo(b))
+    .slice(0, MAX_OSRM_TARGETS);
+  if (!targets.length) return;
+
+  roadKey = key;
+  roadStatus = 'loading';
+  updateDistBadge();
+
+  // OSRM requires longitude,latitude order
+  const coords = [[userLoc.lng, userLoc.lat], ...targets.map(g => [Number(g.lng), Number(g.lat)])]
+    .map(c => `${c[0].toFixed(6)},${c[1].toFixed(6)}`).join(';');
+  const url = `https://router.project-osrm.org/table/v1/driving/${coords}?sources=0&annotations=distance,duration`;
+
+  const controller = new AbortController();
+  roadAbort = controller;
+  const timer = setTimeout(() => controller.abort(), 8000);
+
+  try{
+    const res = await fetch(url, { signal: controller.signal });
+    if (!res.ok) throw new Error('OSRM HTTP ' + res.status);
+    const data = await res.json();
+    if (data.code !== 'Ok' || !Array.isArray(data.distances?.[0])) throw new Error('OSRM invalid');
+
+    const nextMap = new Map();
+    targets.forEach((g, idx) => {
+      const meters = data.distances[0][idx + 1];
+      const secs = data.durations?.[0]?.[idx + 1];
+      if (typeof meters === 'number' && Number.isFinite(meters)){
+        nextMap.set(g.id, {
+          km: meters / 1000,
+          mins: (typeof secs === 'number' && Number.isFinite(secs)) ? Math.max(1, Math.round(secs / 60)) : null
+        });
+      }
+    });
+
+    if (key === roadKey){
+      roadData = nextMap;
+      roadStatus = nextMap.size > 0 ? 'road' : 'straight';
+      updateDistBadge();
+      render();
+    }
+  } catch (err){
+    if (key === roadKey && err?.name !== 'AbortError'){
+      roadData = new Map();
+      roadStatus = 'straight';
+      updateDistBadge();
+      render();
+    }
+  } finally {
+    clearTimeout(timer);
+    if (roadAbort === controller) roadAbort = null;
+  }
+}
+
+function waLink(p){
+  const digits = String(p).replace(/\D/g,'');
+  const num = digits.startsWith('94') ? digits : '94' + digits.replace(/^0/,'');
+  return `https://wa.me/${num}`;
+}
+function mapsLink(g){
+  if (g.approxCoord){
+    const query = encodeURIComponent(`${g.name}, ${g.address || g.town}`);
+    return `https://www.google.com/maps/search/?api=1&query=${query}`;
+  }
+  return `https://www.google.com/maps/dir/?api=1&destination=${Number(g.lat)},${Number(g.lng)}`;
+}
+function gradClass(id){ let n=0; for(const ch of String(id)) n+=ch.charCodeAt(0); return 'grad-'+(n%4); }
+function getPhotos(g){ return (Array.isArray(g.photos) && g.photos.length) ? g.photos : PHOTOS[0]; }
+function hasRating(g){ return g.rating !== '' && g.rating !== null && g.rating !== undefined && !Number.isNaN(Number(g.rating)); }
+
+let toastTimer;
+function toast(msg){
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 3000);
+}
+
+function updateFallbackLink(){
+  document.getElementById('fallbackLink').href = `https://www.google.com/maps/search/garage/@${userLoc.lat},${userLoc.lng},14z`;
+}
+
+function updateLocPill(){
+  const L = t();
+  const pill = document.getElementById('locPill');
+  pill.classList.toggle('active', Boolean(userLoc.custom));
+  document.getElementById('tLocPill').textContent = userLoc.custom ? L.locActive : L.locDefault;
+}
+
+function updateRangeUI(){
+  const L = t();
+  document.getElementById('tRangeActiveVal').textContent = state.radius === null ? L.rangeAll : L.rangeWithin(state.radius);
+  document.querySelectorAll('#rangeChips .r-chip').forEach(btn => {
+    const val = btn.dataset.radius;
+    const isActive = (val === 'all' && state.radius === null) || (val !== 'all' && Number(val) === state.radius);
+    btn.classList.toggle('active', isActive);
+  });
+}
+
+function updateFormGpsUI(){
+  const L = t();
+  const box = document.getElementById('gpsBox');
+  const btn = document.getElementById('captureGpsBtn');
+  const btnText = document.getElementById('tGpsBtn');
+  const status = document.getElementById('gpsStatus');
+  const coordsRow = document.getElementById('gpsCoordsRow');
+  const coordsText = document.getElementById('gpsCoordsText');
+  const preview = document.getElementById('gpsPreviewLink');
+  const warn = document.getElementById('gpsWarn');
+
+  box.classList.remove('captured', 'error');
+  warn.classList.add('hidden');
+  btn.disabled = false;
+
+  if (formGps){
+    const hasAcc = formGps.acc !== null && Number.isFinite(formGps.acc);
+    box.classList.add('captured');
+    btnText.textContent = L.gpsBtnAgain;
+    if (hasAcc){
+      const acc = Math.round(formGps.acc);
+      status.textContent = L.mapGpsAdjust(acc);
+      if (acc > 100){
+        warn.textContent = L.gpsWeak(acc);
+        warn.classList.remove('hidden');
+      }
+    } else {
+      status.textContent = L.mapPinSet;
+    }
+    coordsText.textContent = `${formGps.lat.toFixed(6)}, ${formGps.lng.toFixed(6)}`;
+    preview.href = `https://www.google.com/maps?q=${formGps.lat.toFixed(6)},${formGps.lng.toFixed(6)}`;
+    coordsRow.classList.remove('hidden');
+  } else if (formGpsError){
+    box.classList.add('error');
+    btnText.textContent = L.gpsBtnAgain;
+    status.textContent = formGpsError;
+    coordsRow.classList.add('hidden');
+  } else {
+    btnText.textContent = L.gpsBtn;
+    status.textContent = L.gpsHint;
+    coordsRow.classList.add('hidden');
+  }
+}
+
+function applyLang(newLang){
+  lang = newLang; saveJSON(LS.lang, lang); document.documentElement.lang = lang;
+  const L = t();
+  document.title = L.pageTitle;
+  document.getElementById('tBrandSub').textContent = L.brandSub;
+  document.getElementById('tHeroTitle').innerHTML = L.heroTitle;
+  document.getElementById('tNearbyBtn').textContent = L.nearbyBtn;
+  document.getElementById('tRangeTitle').textContent = L.rangeTitle;
+  document.getElementById('rAll').textContent = L.rangeAll;
+  document.getElementById('customRangeInput').placeholder = L.customKmPh;
+  document.getElementById('applyRangeBtn').textContent = L.applyBtn;
+  document.getElementById('searchInput').placeholder = L.searchPh;
+  document.getElementById('tVerifiedNet').textContent = L.verifiedNet;
+  document.getElementById('fAll').innerHTML = `<i data-lucide="layout-grid" style="width:14px;height:14px"></i> ${L.fAll}`;
+  document.getElementById('fCar').textContent = L.fCar;
+  document.getElementById('fThree').textContent = L.fThree;
+  document.getElementById('fBike').textContent = L.fBike;
+  document.getElementById('f24Chip').textContent = L.f24;
+  document.getElementById('fRecChip').textContent = L.fRec;
+
+  const sortSel = document.getElementById('sortSelect');
+  sortSel.innerHTML = `<option value="distance">${L.sortDist}</option><option value="rating">${L.sortRate}</option><option value="name">${L.sortName}</option>`;
+  sortSel.value = state.sort;
+
+  document.getElementById('tFallbackText').textContent = L.fallbackText;
+  document.getElementById('tFallbackBtn').textContent = L.fallbackBtn;
+  document.getElementById('fabBtn').innerHTML = `<i data-lucide="plus" style="width:18px;height:18px"></i> ${L.fab}`;
+
+  document.getElementById('tAddTitle').textContent = L.addTitle;
+  document.getElementById('tAddSub').textContent = L.addSub;
+  document.getElementById('lName').textContent = L.lName; document.getElementById('fName').placeholder = L.phName;
+  document.getElementById('lTown').textContent = L.lTown; document.getElementById('fTown').placeholder = L.phTown;
+  document.getElementById('lPhone').textContent = L.lPhone;
+  document.getElementById('lHours').textContent = L.lHours; document.getElementById('fHours').placeholder = L.phHours;
+  document.getElementById('lPickLoc').textContent = L.lPickLoc;
+  document.getElementById('tGpsPreview').textContent = L.gpsPreview;
+  document.getElementById('tMapTip').textContent = L.mapDragTip;
+  document.getElementById('lVehicles').textContent = L.lVehicles;
+  document.getElementById('cCar').textContent = L.fCar; document.getElementById('cThree').textContent = L.fThree; document.getElementById('cBike').textContent = L.fBike;
+  document.getElementById('lServices').textContent = L.lServices; document.getElementById('fServices').placeholder = L.phServices;
+  document.getElementById('lSpecial').textContent = L.lSpecial;
+  document.getElementById('c24').textContent = L.c24; document.getElementById('cRec').textContent = L.cRec;
+  document.getElementById('tApprovalNote').textContent = L.approvalNote;
+  document.getElementById('tSubmitBtn').innerHTML = `<i data-lucide="send" style="width:17px;height:17px"></i> ${L.submitBtn}`;
+
+  document.getElementById('tSentTitle').textContent = L.sentTitle;
+  document.getElementById('tSentDesc').textContent = L.sentDesc;
+  document.getElementById('tSentOpenWa').textContent = L.sentOpenWa;
+  document.getElementById('sentCloseBtn').textContent = L.sentClose;
+
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+  updateFallbackLink();
+  updateLocPill();
+  updateDistBadge();
+  updateRangeUI();
+  updateFormGpsUI();
+  render();
+}
+
+function getFiltered(ignoreRadius = false){
+  const q = normalizeText(state.query);
+  let list = garages.filter(g => {
+    if (!hasValidPhoneAndCoords(g)) return false;
+    const hay = normalizeText([g.name, g.town, g.address || '', g.services, g.keywords || '', (g.vehicles || []).join(' ')].join(' '));
+    if (q && !hay.includes(q)) return false;
+    if (!ignoreRadius && state.radius !== null && distInfo(g).km > state.radius) return false;
+    if (state.filter === 'all') return true;
+    if (state.filter === '24/7') return g.open24;
+    if (state.filter === 'recovery') return g.recovery;
+    return Array.isArray(g.vehicles) && g.vehicles.includes(state.filter);
+  });
+  if (state.sort === 'distance') list.sort((a,b) => distInfo(a).km - distInfo(b).km);
+  else if (state.sort === 'rating') list.sort((a,b) => (hasRating(b) ? Number(b.rating) : -1) - (hasRating(a) ? Number(a.rating) : -1) || (Number(b.reviews) || 0) - (Number(a.reviews) || 0));
+  else list.sort((a,b) => String(a.name || '').localeCompare(String(b.name || '')));
+  return list;
+}
+
+function cardHTML(g){
+  const L = t(), d = distInfo(g), isFav = favorites.has(g.id), cover = safeImgUrl(getPhotos(g)[0]);
+  const tags = [];
+  if (g.open24) tags.push(`<span class="tag open24">${L.open24Badge}</span>`);
+  if (g.recovery) tags.push(`<span class="tag recovery">${L.recBadge}</span>`);
+  if (g.approxCoord) tags.push(`<span class="tag approx">${L.approxBadge}</span>`);
+  (g.vehicles || []).forEach(v => tags.push(`<span class="tag">${escHtml(L.vMapTag[v] || v)}</span>`));
+
+  const ratingHTML = hasRating(g)
+    ? `<div class="media-rating">★ ${Number(g.rating).toFixed(1)} (${Number(g.reviews) || 0})</div>`
+    : `<div class="media-rating unrated">${L.noRating}</div>`;
+
+  const approxPrefix = (g.approxCoord || !d.isRoad) ? '~' : '';
+  const timeText = (d.isRoad && d.mins !== null) ? ` • ~${d.mins} ${L.minUnit}` : '';
+
+  return `
+  <article class="card" data-id="${escHtml(g.id)}">
+    <div class="card-media">
+      <img src="${escHtml(cover)}" alt="${escHtml(g.name)}" loading="lazy">
+      <div class="media-top">
+        ${ratingHTML}
+        <button class="fav ${isFav?'active':''}" data-fav="${escHtml(g.id)}"><i data-lucide="heart"></i></button>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="card-head">
+        <div class="avatar ${gradClass(g.id)}"><i data-lucide="wrench"></i></div>
+        <div class="head-main">
+          <h3 class="g-name">${escHtml(g.name)} ${g.verified ? '<i data-lucide="badge-check" class="verified"></i>' : ''}</h3>
+          <div class="g-meta">
+            <span><i data-lucide="map-pin"></i>${escHtml(g.town)}</span><span>•</span>
+            <span class="dist-val"><i data-lucide="navigation"></i>${approxPrefix}${d.km.toFixed(1)} km${timeText}</span>
+          </div>
+        </div>
+      </div>
+      <div class="tags">${tags.join('')}</div>
+      <p class="services">${escHtml(g.services)}</p>
+      <div class="card-actions">
+        <a class="btn btn-call" href="tel:${safeTel(g.phone)}"><i data-lucide="phone"></i> ${L.call}</a>
+        <a class="btn btn-wa" href="${escHtml(waLink(g.phone))}" target="_blank" rel="noopener"><i data-lucide="message-circle"></i> ${L.wa}</a>
+        <a class="btn btn-icon" href="${escHtml(mapsLink(g))}" target="_blank" rel="noopener" aria-label="map"><i data-lucide="navigation"></i></a>
+      </div>
+    </div>
+  </article>`;
+}
+
+function render(){
+  const L = t(), list = getFiltered(false);
+  document.getElementById('tStatsCount').innerHTML = L.statsFound(list.length);
+  const container = document.getElementById('garageList');
+
+  if (list.length === 0 && state.radius !== null){
+    const withoutRadius = getFiltered(true);
+    if (withoutRadius.length > 0){
+      const nearestKm = Math.min(...withoutRadius.map(g => distInfo(g).km));
+      container.innerHTML = `
+        <div class="empty">
+          <h3>${L.emptyRangeTitle(state.radius)}</h3>
+          <p>${L.emptyRangeText(nearestKm.toFixed(1))}</p>
+          <button type="button" class="reset-range-btn" id="resetRangeBtn">${L.showAllBtn}</button>
+        </div>`;
+    } else {
+      container.innerHTML = `<div class="empty"><h3>${L.emptyTitle}</h3><p>${L.emptyText}</p></div>`;
+    }
+  } else if (list.length === 0){
+    container.innerHTML = `<div class="empty"><h3>${L.emptyTitle}</h3><p>${L.emptyText}</p></div>`;
+  } else {
+    container.innerHTML = list.map(cardHTML).join('');
+  }
+  lucide.createIcons();
+}
+
+function openDetail(id){
+  const g = garages.find(x => x.id === id); if (!g) return;
+  const L = t(), d = distInfo(g);
+  const galleryHTML = getPhotos(g).map(p => `<img src="${escHtml(safeImgUrl(p))}" alt="${escHtml(g.name)}">`).join('');
+  const tags = [];
+  if (g.open24) tags.push(`<span class="tag open24">${L.open24Badge}</span>`);
+  if (g.recovery) tags.push(`<span class="tag recovery">${L.recBadge}</span>`);
+  if (g.approxCoord) tags.push(`<span class="tag approx">${L.approxBadge}</span>`);
+  (g.vehicles || []).forEach(v => tags.push(`<span class="tag">${escHtml(L.vMapTag[v] || v)}</span>`));
+
+  const ratingBadge = hasRating(g)
+    ? `<span class="r-badge">★ ${Number(g.rating).toFixed(1)} (${Number(g.reviews) || 0})</span>`
+    : `<span class="tag">${L.noRating}</span>`;
+
+  const approxPrefix = (g.approxCoord || !d.isRoad) ? '~' : '';
+  const timeText = (d.isRoad && d.mins !== null) ? ` • ~${d.mins} ${L.minUnit}` : '';
+
+  document.getElementById('detailContent').innerHTML = `
+    <div class="gallery">${galleryHTML}</div>
+    <div class="sheet-head">
+      <div class="avatar ${gradClass(g.id)} lg"><i data-lucide="wrench"></i></div>
+      <div>
+        <h2>${escHtml(g.name)}</h2>
+        <div class="sheet-sub">
+          ${g.verified ? `<span class="v-badge"><i data-lucide="badge-check" style="width:13px;height:13px"></i> ${L.verified}</span>` : ''}
+          ${ratingBadge}
+        </div>
+      </div>
+    </div>
+    <div class="info-grid">
+      <div class="info"><i data-lucide="map-pin"></i><span>${escHtml(g.address || g.town)}</span><small>${approxPrefix}${d.km.toFixed(1)} km ${L.away}${timeText}</small></div>
+      <div class="info"><i data-lucide="route"></i><span>${d.isRoad ? L.distLblRoad : L.distLblStraight}</span><small>${g.approxCoord ? L.approxBadge : L.verified}</small></div>
+      <div class="info"><i data-lucide="clock"></i><span>${escHtml(g.hours)}</span><small>${L.hoursLbl}</small></div>
+      <div class="info"><i data-lucide="phone"></i><span>${escHtml(g.phone)}</span><small>${L.phoneLbl}</small></div>
+    </div>
+    <div class="sheet-section"><h4>${L.servicesHead}</h4><p>${escHtml(g.services)}</p></div>
+    <div class="sheet-section"><h4>${L.vehiclesHead}</h4><div class="tags">${tags.join('')}</div></div>
+    <div class="sheet-actions">
+      <a class="btn btn-call" href="tel:${safeTel(g.phone)}"><i data-lucide="phone"></i> ${L.call}</a>
+      <a class="btn btn-wa" href="${escHtml(waLink(g.phone))}" target="_blank" rel="noopener"><i data-lucide="message-circle"></i> ${L.wa}</a>
+      <a class="btn btn-ghost" href="${escHtml(mapsLink(g))}" target="_blank" rel="noopener"><i data-lucide="navigation"></i> ${L.mapDir}</a>
+    </div>
+  `;
+  document.getElementById('detailOverlay').classList.add('show');
+  document.body.style.overflow = 'hidden';
+  lucide.createIcons();
+}
+
+function closeDetail(){ document.getElementById('detailOverlay').classList.remove('show'); document.body.style.overflow = ''; }
+
+const addOverlay = document.getElementById('addOverlay');
+function openAddModal(){
+  document.getElementById('addFormWrap').classList.remove('hidden');
+  document.getElementById('addSuccessWrap').classList.add('hidden');
+  updateFormGpsUI();
+  addOverlay.classList.add('show');
+  document.body.style.overflow = 'hidden';
+  lucide.createIcons();
+  initOrRefreshPickerMap();
+}
+function closeAddModal(){
+  addOverlay.classList.remove('show');
+  document.body.style.overflow = '';
+}
+
+document.getElementById('langSwitch').addEventListener('click', e => {
+  const b = e.target.closest('.lang-btn'); if (b && b.dataset.lang !== lang) applyLang(b.dataset.lang);
+});
+
+/* Range selector events */
+document.getElementById('rangeChips').addEventListener('click', e => {
+  const btn = e.target.closest('.r-chip'); if (!btn) return;
+  const val = btn.dataset.radius;
+  state.radius = val === 'all' ? null : Number(val);
+  document.getElementById('customRangeInput').value = '';
+  updateRangeUI();
+  render();
+});
+
+function applyCustomRange(){
+  const raw = document.getElementById('customRangeInput').value.trim();
+  const num = parseFloat(raw);
+  if (!Number.isFinite(num) || num < 0.5 || num > 500) return toast(t().toastBadRange);
+  state.radius = Math.round(num * 10) / 10;
+  updateRangeUI();
+  toast(t().toastRangeSet(state.radius));
+  render();
+}
+document.getElementById('applyRangeBtn').addEventListener('click', applyCustomRange);
+document.getElementById('customRangeInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter'){ e.preventDefault(); applyCustomRange(); }
+});
+
+const searchInput = document.getElementById('searchInput'), clearBtn = document.getElementById('clearBtn');
+searchInput.addEventListener('input', e => { state.query = e.target.value; clearBtn.classList.toggle('hidden', !e.target.value); render(); });
+clearBtn.addEventListener('click', () => { searchInput.value = ''; state.query = ''; clearBtn.classList.add('hidden'); render(); });
+
+document.getElementById('filters').addEventListener('click', e => {
+  const chip = e.target.closest('.chip'); if (!chip) return;
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  chip.classList.add('active'); state.filter = chip.dataset.filter; render();
+});
+document.getElementById('sortSelect').addEventListener('change', e => { state.sort = e.target.value; render(); });
+
+document.getElementById('garageList').addEventListener('click', e => {
+  if (e.target.closest('#resetRangeBtn')){
+    state.radius = null;
+    document.getElementById('customRangeInput').value = '';
+    updateRangeUI();
+    render();
+    return;
+  }
+  const favBtn = e.target.closest('.fav');
+  if (favBtn){
+    e.stopPropagation(); const id = favBtn.dataset.fav;
+    if (favorites.has(id)) favorites.delete(id); else favorites.add(id);
+    saveJSON(LS.favs, [...favorites]); favBtn.classList.toggle('active');
+    toast(favorites.has(id) ? t().toastFavAdd : t().toastFavRem); return;
+  }
+  if (e.target.closest('a, button')) return;
+  const card = e.target.closest('.card'); if (card) openDetail(card.dataset.id);
+});
+
+document.getElementById('detailClose').addEventListener('click', closeDetail);
+document.getElementById('detailOverlay').addEventListener('click', e => { if (e.target.id === 'detailOverlay') closeDetail(); });
+
+/* Main screen: show range panel + get GPS + fetch real road distances */
+document.getElementById('nearbyBtn').addEventListener('click', () => {
+  const L = t();
+  document.getElementById('rangePanel').classList.remove('hidden');
+  if (!navigator.geolocation) return toast(L.gpsErrNoSupport);
+
+  document.getElementById('tNearbyBtn').textContent = L.locFinding;
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      userLoc = { lat: pos.coords.latitude, lng: pos.coords.longitude, custom: true };
+      saveJSON(LS.loc, userLoc);
+      state.sort = 'distance';
+      document.getElementById('sortSelect').value = 'distance';
+      document.getElementById('tNearbyBtn').textContent = L.nearbyBtn;
+      updateFallbackLink();
+      updateLocPill();
+      toast(L.nearbyFound);
+      render();
+      fetchRoadDistances(true);
+    },
+    err => {
+      document.getElementById('tNearbyBtn').textContent = L.nearbyBtn;
+      if (err && err.code === 1) toast(L.gpsErrDenied);
+      else if (err && err.code === 2) toast(L.gpsErrUnavail);
+      else if (err && err.code === 3) toast(L.gpsErrTimeout);
+      else toast(L.toastLocErr);
+    },
+    { enableHighAccuracy:true, timeout:12000, maximumAge:0 }
+  );
+});
+
+/* Add Garage modal */
+document.getElementById('fabBtn').addEventListener('click', openAddModal);
+document.getElementById('addClose').addEventListener('click', closeAddModal);
+document.getElementById('sentCloseBtn').addEventListener('click', closeAddModal);
+addOverlay.addEventListener('click', e => { if (e.target.id === 'addOverlay') closeAddModal(); });
+
+document.getElementById('captureGpsBtn').addEventListener('click', () => {
+  const L = t();
+  const btn = document.getElementById('captureGpsBtn');
+  if (!navigator.geolocation){
+    formGps = null;
+    formGpsError = L.gpsErrNoSupport;
+    updateFormGpsUI();
+    return toast(L.gpsErrNoSupport);
+  }
+  btn.disabled = true;
+  document.getElementById('tGpsBtn').textContent = L.gpsFetching;
+  document.getElementById('gpsStatus').textContent = L.locFinding;
+
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      formGps = {
+        lat: pos.coords.latitude,
+        lng: pos.coords.longitude,
+        acc: pos.coords.accuracy || 0,
+        source: 'gps'
+      };
+      flyPickerToGps(formGps.lat, formGps.lng, formGps.acc);
+      formGpsError = '';
+      updateFormGpsUI();
+      lucide.createIcons();
+    },
+    err => {
+      formGps = null;
+      if (err && err.code === 1) formGpsError = L.gpsErrDenied;
+      else if (err && err.code === 2) formGpsError = L.gpsErrUnavail;
+      else if (err && err.code === 3) formGpsError = L.gpsErrTimeout;
+      else formGpsError = L.toastLocErr;
+      updateFormGpsUI();
+      toast(formGpsError);
+    },
+    { enableHighAccuracy:true, timeout:15000, maximumAge:0 }
+  );
+});
+
+document.getElementById('mapRecenterBtn').addEventListener('click', () => {
+  document.getElementById('captureGpsBtn').click();
+});
+
+document.getElementById('addForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const L = t();
+  const name = document.getElementById('fName').value.trim();
+  const town = document.getElementById('fTown').value.trim();
+  const phone = document.getElementById('fPhone').value.trim();
+  const hours = document.getElementById('fHours').value.trim() || 'වේලාව සඳහන් නැත';
+  const services = document.getElementById('fServices').value.trim() || 'General vehicle repair';
+  const vehicles = [...document.querySelectorAll('#addForm .checks input[type=checkbox][value]:checked')].map(c => c.value);
+  const open24 = document.getElementById('f24').checked;
+  const recovery = document.getElementById('fRec').checked;
+
+  if (!name || !town || !phone) return toast(L.toastRequired);
+  if (!formGps){
+    document.getElementById('gpsBox').scrollIntoView({ behavior:'smooth', block:'center' });
+    return toast(L.gpsRequired);
+  }
+
+  const latStr = formGps.lat.toFixed(6);
+  const lngStr = formGps.lng.toFixed(6);
+  const accLine = (formGps.acc !== null && Number.isFinite(formGps.acc))
+    ? `±${Math.round(formGps.acc)}m (GPS)`
+    : 'Manual Map Pin';
+  const finalVehicles = vehicles.length ? vehicles : ['කාර්'];
+
+  const waMsg =
+`🔧 *SLGaraj - අනුමැතිය සඳහා නව ගරාජ් එකක්*
+*නම:* ${name}
+*නගරය:* ${town}
+*දුරකථන:* ${phone}
+*වේලාව:* ${hours}
+*වාහන:* ${finalVehicles.join(', ')}
+*සේවා:* ${services}
+*24/7:* ${open24 ? 'ඔව්' : 'නැත'} | *Recovery:* ${recovery ? 'ඔව්' : 'නැත'}
+*Location:* ${accLine}
+*Google Maps:* https://www.google.com/maps?q=${latStr},${lngStr}`;
+  document.getElementById('sentWaLink').href = `https://wa.me/${ADMIN_WA}?text=${encodeURIComponent(waMsg)}`;
+
+  const submitBtn = document.getElementById('tSubmitBtn');
+  submitBtn.disabled = true;
+  submitBtn.textContent = lang === 'si' ? 'යවමින් පවතී...' : (lang === 'ta' ? 'அனுப்பப்படுகிறது...' : 'Submitting...');
+
+  try{
+    const res = await fetch(SHEET_API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        name, town, address: town, phone, hours, services,
+        vehicles: finalVehicles, open24, recovery,
+        lat: Number(latStr), lng: Number(lngStr),
+        locationSource: accLine
+      })
+    });
+    const out = await res.json();
+    if (!out || !out.ok) throw new Error(out?.error || 'Save failed');
+
+    document.getElementById('addForm').reset();
+    formGps = null;
+    if (pickerMap && pickerAccCircle){
+      pickerMap.removeLayer(pickerAccCircle);
+      pickerAccCircle = null;
+    }
+    formGpsError = '';
+    updateFormGpsUI();
+
+    document.getElementById('addFormWrap').classList.add('hidden');
+    document.getElementById('addSuccessWrap').classList.remove('hidden');
+    lucide.createIcons();
+  } catch (err){
+    toast(lang === 'si'
+      ? 'Sheet එකට යවන්න බැරිවුණා — නැවත උත්සාහ කරන්න.'
+      : (lang === 'ta'
+        ? 'சேமிக்க முடியவில்லை — மீண்டும் முயலவும்.'
+        : 'Could not save — please try again.'));
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.innerHTML = `<i data-lucide="send" style="width:17px;height:17px"></i> ${t().submitBtn}`;
+    lucide.createIcons();
+  }
+});
+
+const themeBtn = document.getElementById('themeBtn');
+function applyTheme(theme){
+  document.documentElement.setAttribute('data-theme', theme);
+  saveJSON(LS.theme, theme);
+  themeBtn.innerHTML = `<i data-lucide="${theme === 'light' ? 'sun' : 'moon'}"></i>`;
+  document.querySelector('meta[name="theme-color"]').setAttribute('content', theme === 'light' ? '#eef3fb' : '#070b14');
+  lucide.createIcons();
+}
+themeBtn.addEventListener('click', () => applyTheme(document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light'));
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape'){
+    closeDetail();
+    closeAddModal();
+  }
+});
+
+(function initBrandLogoFallback(){
+  const img = document.getElementById('brandLogoImg');
+  if (!img) return;
+  const showFallback = () => {
+    const box = img.parentElement;
+    if (!box || box.classList.contains('fallback')) return;
+    box.classList.add('fallback');
+    box.innerHTML = '<i data-lucide="wrench"></i>';
+    if (window.lucide) lucide.createIcons();
+  };
+  if (img.complete && img.naturalWidth === 0) showFallback();
+  else img.addEventListener('error', showFallback, { once: true });
+})();
+
+function normalizeSheetGarage(g, fallbackIdx = 0){
+  const idx = Number.isFinite(Number(g.photoIndex)) ? Number(g.photoIndex) : 0;
+  const safeId = String(g.id || '').trim() || ('s_' + fallbackIdx);
+  return {
+    ...g,
+    id: safeId,
+    lat: Number(g.lat),
+    lng: Number(g.lng),
+    vehicles: Array.isArray(g.vehicles) && g.vehicles.length ? g.vehicles : ['කාර්'],
+    photos: (Array.isArray(g.photos) && g.photos.length) ? g.photos : (PHOTOS[idx] || PHOTOS[0])
+  };
+}
+
+function mergeGarages(sheetList){
+  const map = new Map();
+  SEED_GARAGES.forEach(g => map.set(g.id, g));
+  (sheetList || []).forEach((raw, idx) => {
+    const g = normalizeSheetGarage(raw, idx);
+    if (hasValidPhoneAndCoords(g)) map.set(g.id, g);
+  });
+  garages = [...map.values()];
+}
+
+async function loadApprovedFromSheet(){
+  if (!SHEET_API_URL || SHEET_API_URL.includes('ඔයාගේ_WEB_APP_URL')) return;
+  try{
+    const res = await fetch(`${SHEET_API_URL}?t=${Date.now()}`, { cache:'no-store' });
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data && data.ok && Array.isArray(data.garages)){
+      const prevIds = garages.map(g => g.id).join(',');
+      saveJSON(LS.sheetCache, data.garages);
+      mergeGarages(data.garages);
+      render();
+      if (garages.map(g => g.id).join(',') !== prevIds) fetchRoadDistances(true);
+    }
+  } catch (err){}
+}
+
+(function init(){
+  mergeGarages(loadJSON(LS.sheetCache, []));
+  applyTheme(loadJSON(LS.theme, 'dark'));
+  applyLang(lang);
+  if (userLoc.custom) document.getElementById('rangePanel').classList.remove('hidden');
+  fetchRoadDistances();
+  loadApprovedFromSheet();
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+})();
+</script>
+</body>
+</html>
