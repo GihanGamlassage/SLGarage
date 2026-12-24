@@ -1688,7 +1688,7 @@ const SEARCH_SYNONYMS = [
 const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 function termMatches(haystack, term){
-  if (/^[a-z0-9]{1,2}$/.test(term)){
+  if (/^[a-z0-9]{1,3}$/.test(term)){
     return new RegExp(`\\b${escRe(term)}\\b`, 'i').test(haystack);
   }
   return haystack.includes(term);
