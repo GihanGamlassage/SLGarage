@@ -1,4 +1,4 @@
-const CACHE_NAME = 'slgaraj-v4';
+const CACHE_NAME = 'slgaraj-v5';
 const APP_SHELL = ['/', '/manifest.json'];
 
 self.addEventListener('install', (e) => {
