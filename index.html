@@ -387,6 +387,31 @@ html[lang="ta"] .brand-text small{letter-spacing:0;text-transform:none}
 .pin-map-wrap .leaflet-control-attribution{font-size:9px;padding:1px 5px}
 .pin-map-wrap .leaflet-top.leaflet-left{top:34px}
 
+.photo-box{
+  padding:12px;border-radius:14px;border:1px solid var(--border-strong);
+  background:var(--glass);transition:.15s ease;
+}
+.photo-box.has-photo{border-color:rgba(16,185,129,.45)}
+.photo-pick-btn{
+  width:100%;display:flex;align-items:center;justify-content:center;gap:8px;
+  padding:11px 14px;border-radius:12px;border:1px dashed var(--border-strong);
+  background:var(--glass);color:var(--text);font-size:13px;font-weight:700;
+  cursor:pointer;transition:.15s ease;
+}
+.photo-pick-btn:hover:not(:disabled){border-color:rgba(245,158,11,.6);color:var(--accent-text)}
+.photo-pick-btn:disabled{opacity:.6;cursor:wait}
+.photo-preview-wrap{
+  position:relative;margin-top:10px;border-radius:12px;overflow:hidden;
+  border:1px solid var(--border-strong);background:var(--glass);
+}
+.photo-preview-wrap img{display:block;width:100%;max-height:220px;object-fit:cover}
+.photo-remove-btn{
+  position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;
+  border:0;background:rgba(15,23,42,.82);color:#fff;display:grid;place-items:center;
+  cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.3);
+}
+.photo-hint{margin-top:8px;font-size:11.5px;color:var(--text-dim);line-height:1.45}
+
 .approval-note{
   display:flex;align-items:flex-start;gap:9px;margin:12px 0 6px;
   padding:11px 13px;border-radius:12px;font-size:12px;line-height:1.5;font-weight:600;
@@ -762,6 +787,24 @@ html[lang="ta"] .svc-group-lbl {
           </div>
         </div>
 
+        <div class="field">
+          <label id="lPhoto"></label>
+          <div class="photo-box" id="photoBox">
+            <input type="file" id="fPhoto" accept="image/*" class="hidden">
+            <button type="button" class="photo-pick-btn" id="pickPhotoBtn">
+              <i data-lucide="camera" style="width:17px;height:17px"></i>
+              <span id="tPhotoBtn"></span>
+            </button>
+            <div class="photo-preview-wrap hidden" id="photoPreviewWrap">
+              <img id="photoPreviewImg" alt="Preview">
+              <button type="button" class="photo-remove-btn" id="removePhotoBtn" aria-label="Remove photo">
+                <i data-lucide="x" style="width:16px;height:16px"></i>
+              </button>
+            </div>
+            <div class="photo-hint" id="tPhotoHint"></div>
+          </div>
+        </div>
+
         <div class="approval-note">
           <i data-lucide="shield-check"></i>
           <span id="tApprovalNote"></span>
@@ -855,6 +898,13 @@ const I18N = {
     phServicesOther: 'වෙනත් සේවා (අත්‍යවශ්‍ය නෑ) — උදා: LPG kit, Audio...',
     svcPicked: (n) => n > 0 ? `(${n} තෝරාගත්තා)` : '',
     lSpecial: 'විශේෂ සේවා', c24: '⚡ 24 පැයම විවෘතයි', cRec: '🛠️ Recovery / Towing සේවාව',
+    lPhoto: 'ඡායාරූපය (අත්‍යවශ්‍ය නෑ)', photoBtn: 'Photo එකක් තෝරන්න / ගන්න',
+    photoBtnChange: 'වෙනත් Photo එකක් තෝරන්න',
+    photoHint: 'ගරාජ් / Shop එකේ නම පේන ඉස්සරහ Photo එකක් දැම්මොත් අඳුරගන්න ලේසියි. (ස්වයංක්‍රීයව කුඩා වේ)',
+    photoReady: (kb) => `Photo එක සූදානම් ✓ (~${kb} KB)`,
+    photoTooBig: 'Photo එක හරිම විශාලයි හෝ කියවන්න බැරිවුණා. වෙනත් එකක් තෝරන්න.',
+    photoNotImg: 'කරුණාකර Image file එකක් (JPG / PNG / WebP) තෝරන්න.',
+    photoCompressing: 'Photo එක සූදානම් කරමින්...',
     approvalNote: 'වැරදි තොරතුරු නැවැත්වීමට, ඔබ එවන දත්ත අප විසින් පරීක්ෂා කර අනුමත කළ පසු පමණක් SLGaraj ලැයිස්තුවට එකතු කෙරේ.',
     submitBtn: 'අනුමැතිය සඳහා ඉදිරිපත් කරන්න',
     sentTitle: 'ගරාජ් එක ලැබුණා! ✓',
@@ -935,6 +985,13 @@ const I18N = {
     phServicesOther: 'Other services (optional) — e.g. LPG kit, Audio...',
     svcPicked: (n) => n > 0 ? `(${n} selected)` : '',
     lSpecial: 'Special Services', c24: '⚡ Open 24 Hours', cRec: '🛠️ Recovery / Towing Service',
+    lPhoto: 'Photo (Optional)', photoBtn: 'Choose / Take a Photo',
+    photoBtnChange: 'Change Photo',
+    photoHint: 'A clear front photo showing your shop sign helps drivers recognize it easily. (Auto-compressed)',
+    photoReady: (kb) => `Photo ready ✓ (~${kb} KB)`,
+    photoTooBig: 'Could not process this image or it is too large. Please try another photo.',
+    photoNotImg: 'Please select an image file (JPG / PNG / WebP).',
+    photoCompressing: 'Preparing photo...',
     approvalNote: 'To prevent inaccurate listings, submissions are reviewed and approved by our admin before appearing publicly.',
     submitBtn: 'Submit for Approval',
     sentTitle: 'Garage Submitted! ✓',
@@ -1015,6 +1072,13 @@ const I18N = {
     phServicesOther: 'வேறு சேவைகள் (விருப்பத்திற்கு) — எ.கா: LPG kit, Audio...',
     svcPicked: (n) => n > 0 ? `(${n} தேர்வு)` : '',
     lSpecial: 'சிறப்புச் சேவைகள்', c24: '⚡ 24 மணிநேரம்', cRec: '🛠️ Recovery / Towing சேவை',
+    lPhoto: 'புகைப்படம் (விருப்பத்திற்கு)', photoBtn: 'புகைப்படம் எடுக்க / தேர்வு செய்க',
+    photoBtnChange: 'வேறு புகைப்படம் தேர்வு செய்க',
+    photoHint: 'கடையின் பெயர்பலகை தெரியும் முன்பக்கப் படம் எளிதில் அடையாளம் காண உதவும். (தானாகச் சுருக்கப்படும்)',
+    photoReady: (kb) => `புகைப்படம் தயார் ✓ (~${kb} KB)`,
+    photoTooBig: 'இந்தப் படத்தைச் செயலாக்க முடியவில்லை. வேறு படத்தைத் தேர்வு செய்யவும்.',
+    photoNotImg: 'தயவுசெய்து ஒரு படத்தைத் (JPG / PNG / WebP) தேர்வு செய்யவும்.',
+    photoCompressing: 'புகைப்படம் தயாராகிறது...',
     approvalNote: 'தவறான தகவல்களைத் தவிர்க்க, நீங்கள் அனுப்பும் விவரங்கள் நிர்வாகியால் சரிபார்க்கப்பட்டு அங்கீகரிக்கப்பட்ட பின்பே பட்டியலில் சேர்க்கப்படும்.',
     submitBtn: 'அனுமதிக்காகச் சமர்ப்பிக்கவும்',
     sentTitle: 'கராஜ் விவரம் பெறப்பட்டது! ✓',
@@ -1611,6 +1675,8 @@ function applyLang(newLang){
   renderServiceChips();
   document.getElementById('lSpecial').textContent = L.lSpecial;
   document.getElementById('c24').textContent = L.c24; document.getElementById('cRec').textContent = L.cRec;
+  document.getElementById('lPhoto').textContent = L.lPhoto;
+  updateFormPhotoUI();
   document.getElementById('tApprovalNote').textContent = L.approvalNote;
   document.getElementById('tSubmitBtn').innerHTML = `<i data-lucide="send" style="width:17px;height:17px"></i> ${L.submitBtn}`;
 
@@ -1688,7 +1754,7 @@ const SEARCH_SYNONYMS = [
 const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 function termMatches(haystack, term){
-  if (/^[a-z0-9]{1,3}$/.test(term)){
+  if (/^[a-z0-9]{1,2}$/.test(term)){
     return new RegExp(`\\b${escRe(term)}\\b`, 'i').test(haystack);
   }
   return haystack.includes(term);
@@ -1781,7 +1847,7 @@ function cardHTML(g){
   return `
   <article class="card" data-id="${escHtml(g.id)}">
     <div class="card-media">
-      <img src="${escHtml(cover)}" alt="${escHtml(g.name)}" loading="lazy">
+      <img src="${escHtml(cover)}" alt="${escHtml(g.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=PHOTOS[0][0]">
       <div class="media-top">
         ${ratingHTML}
         <button class="fav ${isFav?'active':''}" data-fav="${escHtml(g.id)}"><i data-lucide="heart"></i></button>
@@ -1838,7 +1904,7 @@ function render(){
 function openDetail(id){
   const g = garages.find(x => x.id === id); if (!g) return;
   const L = t(), d = distInfo(g);
-  const galleryHTML = getPhotos(g).map(p => `<img src="${escHtml(safeImgUrl(p))}" alt="${escHtml(g.name)}">`).join('');
+  const galleryHTML = getPhotos(g).map(p => `<img src="${escHtml(safeImgUrl(p))}" alt="${escHtml(g.name)}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=PHOTOS[0][0]">`).join('');
   const tags = [];
   if (g.open24) tags.push(`<span class="tag open24">${L.open24Badge}</span>`);
   if (isPartsShop(g)) tags.push(`<span class="tag parts">${L.partsBadge}</span>`);
@@ -2096,6 +2162,7 @@ document.getElementById('addForm').addEventListener('submit', async e => {
 *Google Maps:* https://www.google.com/maps?q=${latStr},${lngStr}`;
   document.getElementById('sentWaLink').href = `https://wa.me/${ADMIN_WA}?text=${encodeURIComponent(waMsg)}`;
 
+  if (formPhotoBusy) return toast(L.photoCompressing);
   const submitBtn = document.getElementById('tSubmitBtn');
   submitBtn.disabled = true;
   submitBtn.textContent = lang === 'si' ? 'යවමින් පවතී...' : (lang === 'ta' ? 'அனுப்பப்படுகிறது...' : 'Submitting...');
@@ -2108,7 +2175,8 @@ document.getElementById('addForm').addEventListener('submit', async e => {
         name, town, address: town, phone, hours, services,
         vehicles: finalVehicles, open24, recovery,
         lat: Number(latStr), lng: Number(lngStr),
-        locationSource: accLine
+        locationSource: accLine,
+        photoData: formPhotoData || ''
       })
     });
     const out = await res.json();
@@ -2126,6 +2194,7 @@ document.getElementById('addForm').addEventListener('submit', async e => {
     formGpsError = '';
     updateFormGpsUI();
 
+    clearFormPhoto();
     document.getElementById('addFormWrap').classList.add('hidden');
     document.getElementById('addSuccessWrap').classList.remove('hidden');
     lucide.createIcons();
@@ -2191,7 +2260,10 @@ function normalizeSheetGarage(g, fallbackIdx = 0){
     open24: toBool(g.open24),
     recovery: toBool(g.recovery),
     vehicles: Array.isArray(g.vehicles) && g.vehicles.length ? g.vehicles : ['කාර්'],
-    photos: (Array.isArray(g.photos) && g.photos.length) ? g.photos : (PHOTOS[idx] || PHOTOS[0])
+    photoUrl: /^https?:\/\//i.test(String(g.photoUrl || '').trim()) ? String(g.photoUrl).trim() : '',
+    photos: /^https?:\/\//i.test(String(g.photoUrl || '').trim())
+      ? [String(g.photoUrl).trim()]
+      : ((Array.isArray(g.photos) && g.photos.length) ? g.photos : (PHOTOS[idx] || PHOTOS[0]))
   };
 }
 
@@ -2490,6 +2562,123 @@ document.getElementById('typeToggle').addEventListener('click', e => {
   if (btn) setListingType(btn.dataset.type);
 });
 
+
+let formPhotoData = '';
+let formPhotoSizeKb = 0;
+let formPhotoBusy = false;
+
+function updateFormPhotoUI(){
+  const L = t();
+  const btnTxt = document.getElementById('tPhotoBtn');
+  const previewWrap = document.getElementById('photoPreviewWrap');
+  const previewImg = document.getElementById('photoPreviewImg');
+  const hint = document.getElementById('tPhotoHint');
+  const box = document.getElementById('photoBox');
+  const pickBtn = document.getElementById('pickPhotoBtn');
+  if (!btnTxt || !previewWrap || !previewImg || !hint || !box || !pickBtn) return;
+
+  box.classList.toggle('has-photo', Boolean(formPhotoData));
+  pickBtn.disabled = formPhotoBusy;
+
+  if (formPhotoBusy){
+    btnTxt.textContent = L.photoCompressing;
+    hint.textContent = L.photoCompressing;
+  } else if (formPhotoData){
+    btnTxt.textContent = L.photoBtnChange;
+    previewImg.src = formPhotoData;
+    previewWrap.classList.remove('hidden');
+    hint.textContent = L.photoReady(formPhotoSizeKb);
+  } else {
+    btnTxt.textContent = L.photoBtn;
+    previewImg.removeAttribute('src');
+    previewWrap.classList.add('hidden');
+    hint.textContent = L.photoHint;
+  }
+}
+
+function clearFormPhoto(){
+  formPhotoData = '';
+  formPhotoSizeKb = 0;
+  formPhotoBusy = false;
+  const inp = document.getElementById('fPhoto');
+  if (inp) inp.value = '';
+  updateFormPhotoUI();
+}
+
+function encodeCanvasJpeg(img, maxDim, quality){
+  const scale = Math.min(1, maxDim / Math.max(img.naturalWidth || img.width, img.naturalHeight || img.height));
+  const w = Math.max(1, Math.round((img.naturalWidth || img.width) * scale));
+  const h = Math.max(1, Math.round((img.naturalHeight || img.height) * scale));
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, w, h);
+  ctx.drawImage(img, 0, 0, w, h);
+  return canvas.toDataURL('image/jpeg', quality);
+}
+
+function dataUrlKb(dataUrl){
+  const b64 = (dataUrl.split(',')[1] || '');
+  return Math.max(1, Math.round((b64.length * 0.75) / 1024));
+}
+
+function compressImageFile(file){
+  return new Promise((resolve, reject) => {
+    const objUrl = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      try{
+        let out = encodeCanvasJpeg(img, 1000, 0.78);
+        if (dataUrlKb(out) > 600) out = encodeCanvasJpeg(img, 900, 0.65);
+        if (dataUrlKb(out) > 850) out = encodeCanvasJpeg(img, 760, 0.56);
+        resolve({ dataUrl: out, kb: dataUrlKb(out) });
+      } catch (err){
+        reject(err);
+      } finally {
+        URL.revokeObjectURL(objUrl);
+      }
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(objUrl);
+      reject(new Error('Image load failed'));
+    };
+    img.src = objUrl;
+  });
+}
+
+document.getElementById('pickPhotoBtn').addEventListener('click', () => {
+  document.getElementById('fPhoto').click();
+});
+document.getElementById('removePhotoBtn').addEventListener('click', clearFormPhoto);
+document.getElementById('fPhoto').addEventListener('change', async e => {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  const L = t();
+  const looksImg = (file.type && file.type.startsWith('image/')) || /\.(jpe?g|png|webp)$/i.test(file.name || '');
+  if (!looksImg){
+    e.target.value = '';
+    return toast(L.photoNotImg);
+  }
+  formPhotoBusy = true;
+  updateFormPhotoUI();
+  try{
+    const { dataUrl, kb } = await compressImageFile(file);
+    if ((dataUrl.split(',')[1] || '').length > 1500000) throw new Error('Still too large');
+    formPhotoData = dataUrl;
+    formPhotoSizeKb = kb;
+  } catch (err){
+    formPhotoData = '';
+    formPhotoSizeKb = 0;
+    e.target.value = '';
+    toast(L.photoTooBig);
+  } finally {
+    formPhotoBusy = false;
+    updateFormPhotoUI();
+    if (window.lucide) lucide.createIcons();
+  }
+});
 
 (function init(){
   mergeGarages(loadJSON(LS.sheetCache, []));
