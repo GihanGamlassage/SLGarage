@@ -250,10 +250,37 @@ html[lang="ta"] .brand-text small{letter-spacing:0;text-transform:none}
 .tag.open24{background:rgba(16,185,129,.15);color:#34d399;border-color:rgba(16,185,129,.32)}
 .tag.recovery{background:rgba(244,63,94,.14);color:#fb7185;border-color:rgba(244,63,94,.32)}
 .tag.approx{background:rgba(245,158,11,.12);color:#fbbf24;border-color:rgba(245,158,11,.28)}
+.tag.parts{background:rgba(167,139,250,.15);color:#c4b5fd;border-color:rgba(167,139,250,.35)}
 [data-theme="light"] .tag.open24{color:#047857}
 [data-theme="light"] .tag.recovery{color:#be123c}
 [data-theme="light"] .tag.approx{color:#b45309}
+[data-theme="light"] .tag.parts{color:#6d28d9}
 
+.type-toggle{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.type-btn{
+  padding:10px 6px;border-radius:12px;border:1px solid var(--border-strong);
+  background:var(--glass);color:var(--text-dim);font-size:12px;font-weight:800;
+  cursor:pointer;transition:.15s ease;line-height:1.25;text-align:center;
+}
+.type-btn:hover{border-color:rgba(167,139,250,.5);color:var(--text)}
+.type-btn.active{
+  border-color:rgba(245,158,11,.65);background:rgba(245,158,11,.18);
+  color:var(--accent-text);box-shadow:0 3px 12px rgba(245,158,11,.18);
+}
+.type-btn[data-type="parts"].active{
+  border-color:rgba(167,139,250,.65);background:rgba(167,139,250,.18);
+  color:#c4b5fd;box-shadow:0 3px 12px rgba(167,139,250,.2);
+}
+[data-theme="light"] .type-btn[data-type="parts"].active{
+  border-color:#7c3aed;background:#f5f3ff;color:#6d28d9;
+}
+.parts-chip.on{
+  border-color:rgba(167,139,250,.65);background:rgba(167,139,250,.18);
+  color:#c4b5fd;box-shadow:0 3px 10px rgba(167,139,250,.16);
+}
+[data-theme="light"] .parts-chip.on{
+  border-color:#7c3aed;background:#f5f3ff;color:#6d28d9;
+}
 .services{margin:0 0 14px;font-size:13px;line-height:1.55;color:var(--text-dim);font-weight:500}
 
 .card-actions{display:grid;grid-template-columns:1fr 1fr 46px;gap:8px}
@@ -607,6 +634,7 @@ html[lang="ta"] .svc-group-lbl {
     <button class="chip" data-filter="බයික්" id="fBike"></button>
     <button class="chip" data-filter="24/7" id="f24Chip"></button>
     <button class="chip" data-filter="recovery" id="fRecChip"></button>
+    <button class="chip" data-filter="parts" id="fPartsChip"></button>
   </div>
 
   <div class="toolbar">
@@ -653,6 +681,15 @@ html[lang="ta"] .svc-group-lbl {
       </div>
 
       <form id="addForm">
+        <div class="field">
+          <label id="lBizType"></label>
+          <div class="type-toggle" id="typeToggle">
+            <button type="button" class="type-btn active" data-type="garage" id="typeGarageBtn"></button>
+            <button type="button" class="type-btn" data-type="parts" id="typePartsBtn"></button>
+            <button type="button" class="type-btn" data-type="both" id="typeBothBtn"></button>
+          </div>
+        </div>
+
         <div class="form-row">
           <div class="field"><label id="lName"></label><input type="text" id="fName" required></div>
           <div class="field"><label id="lTown"></label><input type="text" id="fTown" required></div>
@@ -696,7 +733,7 @@ html[lang="ta"] .svc-group-lbl {
           </div>
         </div>
 
-        <div class="field">
+        <div class="field" id="vehiclesSection">
           <label id="lVehicles"></label>
           <div class="checks">
             <label class="check"><input type="checkbox" value="කාර්" checked> <span id="cCar"></span></label>
@@ -705,17 +742,23 @@ html[lang="ta"] .svc-group-lbl {
           </div>
         </div>
 
-        <div class="field">
+        <div class="field" id="svcSection">
           <label><span id="lServices"></span><span class="svc-selected-count" id="svcSelectedCount"></span></label>
           <div id="svcChipsContainer"></div>
           <input type="text" id="fServicesOther" style="margin-top:10px">
+        </div>
+
+        <div class="field hidden" id="partsSection">
+          <label><span id="lPartsBrands"></span><span class="svc-selected-count" id="partsSelectedCount"></span></label>
+          <div id="partsChipsContainer"></div>
+          <input type="text" id="fPartsOther" style="margin-top:10px">
         </div>
 
         <div class="field">
           <label id="lSpecial"></label>
           <div class="checks">
             <label class="check"><input type="checkbox" id="f24"> <span id="c24"></span></label>
-            <label class="check"><input type="checkbox" id="fRec"> <span id="cRec"></span></label>
+            <label class="check" id="fRecLabel"><input type="checkbox" id="fRec"> <span id="cRec"></span></label>
           </div>
         </div>
 
@@ -777,6 +820,12 @@ const I18N = {
     statsFound: (n) => `ගරාජ් <strong>${n}</strong> ක් හමුවිය`,
     verifiedNet: 'VERIFIED NETWORK',
     fAll: 'සියල්ල', fCar: '🚗 කාර් / වෑන්', fThree: '🛺 ත්‍රීවීල්', fBike: '🏍️ බයික්', f24: '⚡ 24/7 සේවාව', fRec: '🛠️ Recovery / Towing',
+    fParts: '⚙️ Spare Parts', partsBadge: '⚙️ Spare Parts',
+    lBizType: 'ආයතන වර්ගය *', typeGarage: '🔧 ගරාජ්', typeParts: '⚙️ Spare Parts', typeBoth: '🔧+⚙️ දෙකම',
+    lPartsBrands: 'අමතර කොටස් Brands සහ වර්ග', phPartsOther: 'වෙනත් brands / parts (උදා: Subaru, Ford, Demak...)',
+    lShopName: 'Spare Parts Shop නම *', phShopName: 'උදා: Nimal Auto Parts',
+    lBothName: 'ගරාජ් / Shop නම *', phBothName: 'උදා: Amila Motors & Parts',
+    partsPicked: (n) => n > 0 ? `(${n} තෝරාගත්තා)` : '',
     sortDist: 'ළඟම මුලින්', sortRate: 'ඉහළම ඇගයීම', sortName: 'නම අනුව',
     open24Badge: '⚡ 24/7 විවෘතයි', recBadge: '🛠 Recovery / Towing', approxBadge: '≈ ආසන්න පිහිටීම',
     noRating: 'ඇගයීම් නැත',
@@ -851,6 +900,12 @@ const I18N = {
     statsFound: (n) => `Found <strong>${n}</strong> garages`,
     verifiedNet: 'VERIFIED NETWORK',
     fAll: 'All', fCar: '🚗 Car / Van', fThree: '🛺 Three-Wheel', fBike: '🏍️ Bike', f24: '⚡ 24/7 Service', fRec: '🛠️ Recovery / Towing',
+    fParts: '⚙️ Spare Parts', partsBadge: '⚙️ Spare Parts',
+    lBizType: 'Listing Type *', typeGarage: '🔧 Garage', typeParts: '⚙️ Spare Parts', typeBoth: '🔧+⚙️ Both',
+    lPartsBrands: 'Spare Parts Brands & Items', phPartsOther: 'Other brands / parts (e.g. Subaru, Ford, Demak...)',
+    lShopName: 'Spare Parts Shop Name *', phShopName: 'e.g. Nimal Auto Parts',
+    lBothName: 'Garage / Shop Name *', phBothName: 'e.g. Amila Motors & Parts',
+    partsPicked: (n) => n > 0 ? `(${n} selected)` : '',
     sortDist: 'Nearest First', sortRate: 'Highest Rated', sortName: 'By Name',
     open24Badge: '⚡ Open 24/7', recBadge: '🛠 Recovery / Towing', approxBadge: '≈ Approx. pin',
     noRating: 'No rating',
@@ -925,6 +980,12 @@ const I18N = {
     statsFound: (n) => `<strong>${n}</strong> கராஜ்கள் கண்டறியப்பட்டன`,
     verifiedNet: 'VERIFIED NETWORK',
     fAll: 'அனைத்தும்', fCar: '🚗 கார் / வேன்', fThree: '🛺 முச்சக்கர வண்டி', fBike: '🏍️ பைக்', f24: '⚡ 24/7 சேவை', fRec: '🛠️ Recovery / Towing',
+    fParts: '⚙️ Spare Parts', partsBadge: '⚙️ Spare Parts',
+    lBizType: 'நிறுவன வகை *', typeGarage: '🔧 கராஜ்', typeParts: '⚙️ Spare Parts', typeBoth: '🔧+⚙️ இரண்டும்',
+    lPartsBrands: 'Spare Parts பிராண்டுகள் & வகைகள்', phPartsOther: 'வேறு பிராண்டுகள் (எ.கா: Subaru, Ford, Demak...)',
+    lShopName: 'Spare Parts கடைப் பெயர் *', phShopName: 'எ.கா: Nimal Auto Parts',
+    lBothName: 'கராஜ் / கடைப் பெயர் *', phBothName: 'எ.கா: Amila Motors & Parts',
+    partsPicked: (n) => n > 0 ? `(${n} தேர்வு)` : '',
     sortDist: 'அருகிலுள்ளவை', sortRate: 'உயர் மதிப்பீடு', sortName: 'பெயர் வரிசை',
     open24Badge: '⚡ 24/7 திறந்திருக்கும்', recBadge: '🛠 Recovery / Towing', approxBadge: '≈ தோராய இடம்',
     noRating: 'மதிப்பீடு இல்லை',
@@ -1517,6 +1578,7 @@ function applyLang(newLang){
   document.getElementById('fBike').textContent = L.fBike;
   document.getElementById('f24Chip').textContent = L.f24;
   document.getElementById('fRecChip').textContent = L.fRec;
+  document.getElementById('fPartsChip').textContent = L.fParts;
 
   const sortSel = document.getElementById('sortSelect');
   sortSel.innerHTML = `<option value="distance">${L.sortDist}</option><option value="rating">${L.sortRate}</option><option value="name">${L.sortName}</option>`;
@@ -1528,7 +1590,14 @@ function applyLang(newLang){
 
   document.getElementById('tAddTitle').textContent = L.addTitle;
   document.getElementById('tAddSub').textContent = L.addSub;
-  document.getElementById('lName').textContent = L.lName; document.getElementById('fName').placeholder = L.phName;
+  document.getElementById('lBizType').textContent = L.lBizType;
+  document.getElementById('typeGarageBtn').textContent = L.typeGarage;
+  document.getElementById('typePartsBtn').textContent = L.typeParts;
+  document.getElementById('typeBothBtn').textContent = L.typeBoth;
+  document.getElementById('lPartsBrands').textContent = L.lPartsBrands;
+  document.getElementById('fPartsOther').placeholder = L.phPartsOther;
+  renderPartsChips();
+  updateListingTypeUI();
   document.getElementById('lTown').textContent = L.lTown; document.getElementById('fTown').placeholder = L.phTown;
   document.getElementById('lPhone').textContent = L.lPhone;
   document.getElementById('lHours').textContent = L.lHours; document.getElementById('fHours').placeholder = L.phHours;
@@ -1560,9 +1629,34 @@ function applyLang(newLang){
 }
 
 const TOWING_TERMS = ['towing','tow','recovery','carrier','flatbed','winch','crane','breakdown','ටෝවින්','ටෝවිං','රිකවරි','වින්ච්','ඇදගෙන','இழுவை','டோவிங்','ரீகவரி'];
+const PARTS_TERMS = ['spare','parts','spareparts','auto parts','motor stores','stores','අමතර','කොටස්','ස්පෙයාර්','පාට්ස්','ஸ்பேர்','பார்ட்ஸ்','உதிரிபாகங்கள்'];
 
 const SEARCH_SYNONYMS = [
   TOWING_TERMS,
+  PARTS_TERMS,
+  ['piaggio','piagio','piggio','පියාජියෝ','පියජියෝ','பியாஜியோ'],
+  ['bajaj','bajaji','බජාජ්','பஜாஜ்'],
+  ['tvs','ටීවීඑස්','ටිවිඑස්','டிவிஎஸ்'],
+  ['hero','හීරෝ','ஹீரோ'],
+  ['toyota','ටොයෝටා','ටොයොටා','டொயோட்டா'],
+  ['honda','හොන්ඩා','ஹோண்டா'],
+  ['nissan','නිසාන්','நிசான்'],
+  ['mazda','මැස්ඩා','මස්ඩා','மஸ்டா'],
+  ['suzuki','සුසුකි','சுசுகி'],
+  ['mitsubishi','මිට්සුබිෂි','மிட்சுபிஷி'],
+  ['yamaha','යමහා','யமஹா'],
+  ['hyundai','හුන්ඩායි','ஹுண்டாய்'],
+  ['kia','කියා','கியா'],
+  ['isuzu','ඉසුසු','இசுசு'],
+  ['perodua','පෙරොඩුවා'],
+  ['micro','මයික්‍රෝ'],
+  ['atul','අතුල්'],
+  ['mahindra','මහින්ද්‍රා'],
+  ['genuine','oem','original','ජෙනුයින්','ඔරිජිනල්'],
+  ['reconditioned','recon','used','second hand','රීකන්ඩිෂන්'],
+  ['filter','filters','plug','plugs','spark plug','ෆිල්ටර්','ප්ලග්'],
+  ['chain','sprocket','sprockets','cable','චේන්','කේබල්'],
+  ['light','lights','headlight','bulb','ලයිට්','බල්බ්'],
   ['24/7','24h','24','open24','24 hours','night','රෑ','පැය 24','24 மணி'],
   ['oil','engine oil','oil change','lubricant','full service','තෙල්','ඔයිල්','එන්ජින් ඔයිල්','எண்ணெய்'],
   ['tyre','tire','puncture','puncher','patch','tube','flat tyre','flat tire','ටයර්','පැච්','පන්චර්','டயர்','பஞ்சர்'],
@@ -1621,7 +1715,8 @@ function matchesSearch(g, rawQuery){
     g.keywords || '',
     (Array.isArray(g.vehicles) ? g.vehicles.join(' ') : (g.vehicles || '')),
     g.recovery ? 'recovery towing tow carrier flatbed winch breakdown ටෝවින් රිකවරි இழுவை' : '',
-    g.open24 ? '24/7 24h 24 hours open24 පැය 24 24 மணி' : ''
+    g.open24 ? '24/7 24h 24 hours open24 පැය 24 24 மணி' : '',
+    isPartsShop(g) ? 'spare parts shop auto parts අමතර කොටස් ස්පෙයාර් පාට්ස් ஸ்பேர் பார்ட்ஸ்' : ''
   ].join(' '));
   const tokens = q.split(/\s+/).filter(Boolean);
   return tokens.every(tok => expandToken(tok).some(term => termMatches(hay, term)));
@@ -1638,6 +1733,7 @@ function isTowingQuery(rawQuery){
 function getFiltered(ignoreRadius = false){
   const q = normalizeText(state.query);
   const towingBoost = isTowingQuery(q);
+  const partsBoost = isPartsQuery(q);
   let list = garages.filter(g => {
     if (!hasValidPhoneAndCoords(g)) return false;
     if (q && !matchesSearch(g, q)) return false;
@@ -1645,12 +1741,16 @@ function getFiltered(ignoreRadius = false){
     if (state.filter === 'all') return true;
     if (state.filter === '24/7') return g.open24;
     if (state.filter === 'recovery') return g.recovery;
+    if (state.filter === 'parts') return isPartsShop(g);
     return Array.isArray(g.vehicles) && g.vehicles.includes(state.filter);
   });
   if (state.sort === 'distance'){
     list.sort((a,b) => {
       if (towingBoost && Boolean(b.recovery) !== Boolean(a.recovery)){
         return (b.recovery ? 1 : 0) - (a.recovery ? 1 : 0);
+      }
+      if (!towingBoost && partsBoost && isPartsShop(b) !== isPartsShop(a)){
+        return (isPartsShop(b) ? 1 : 0) - (isPartsShop(a) ? 1 : 0);
       }
       return distInfo(a).km - distInfo(b).km;
     });
@@ -1666,6 +1766,7 @@ function cardHTML(g){
   const L = t(), d = distInfo(g), isFav = favorites.has(g.id), cover = safeImgUrl(getPhotos(g)[0]);
   const tags = [];
   if (g.open24) tags.push(`<span class="tag open24">${L.open24Badge}</span>`);
+  if (isPartsShop(g)) tags.push(`<span class="tag parts">${L.partsBadge}</span>`);
   if (g.recovery) tags.push(`<span class="tag recovery">${L.recBadge}</span>`);
   if (g.approxCoord) tags.push(`<span class="tag approx">${L.approxBadge}</span>`);
   (g.vehicles || []).forEach(v => tags.push(`<span class="tag">${escHtml(L.vMapTag[v] || v)}</span>`));
@@ -1688,7 +1789,7 @@ function cardHTML(g){
     </div>
     <div class="card-body">
       <div class="card-head">
-        <div class="avatar ${gradClass(g.id)}"><i data-lucide="wrench"></i></div>
+        <div class="avatar ${gradClass(g.id)}"><i data-lucide="${isPartsOnly(g) ? 'package' : 'wrench'}"></i></div>
         <div class="head-main">
           <h3 class="g-name">${escHtml(g.name)} ${g.verified ? '<i data-lucide="badge-check" class="verified"></i>' : ''}</h3>
           <div class="g-meta">
@@ -1740,6 +1841,7 @@ function openDetail(id){
   const galleryHTML = getPhotos(g).map(p => `<img src="${escHtml(safeImgUrl(p))}" alt="${escHtml(g.name)}">`).join('');
   const tags = [];
   if (g.open24) tags.push(`<span class="tag open24">${L.open24Badge}</span>`);
+  if (isPartsShop(g)) tags.push(`<span class="tag parts">${L.partsBadge}</span>`);
   if (g.recovery) tags.push(`<span class="tag recovery">${L.recBadge}</span>`);
   if (g.approxCoord) tags.push(`<span class="tag approx">${L.approxBadge}</span>`);
   (g.vehicles || []).forEach(v => tags.push(`<span class="tag">${escHtml(L.vMapTag[v] || v)}</span>`));
@@ -1754,7 +1856,7 @@ function openDetail(id){
   document.getElementById('detailContent').innerHTML = `
     <div class="gallery">${galleryHTML}</div>
     <div class="sheet-head">
-      <div class="avatar ${gradClass(g.id)} lg"><i data-lucide="wrench"></i></div>
+      <div class="avatar ${gradClass(g.id)} lg"><i data-lucide="${isPartsOnly(g) ? 'package' : 'wrench'}"></i></div>
       <div>
         <h2>${escHtml(g.name)}</h2>
         <div class="sheet-sub">
@@ -1788,6 +1890,7 @@ const addOverlay = document.getElementById('addOverlay');
 function openAddModal(){
   document.getElementById('addFormWrap').classList.remove('hidden');
   document.getElementById('addSuccessWrap').classList.add('hidden');
+  updateListingTypeUI();
   updateFormGpsUI();
   addOverlay.classList.add('show');
   document.body.style.overflow = 'hidden';
@@ -1947,10 +2050,22 @@ document.getElementById('addForm').addEventListener('submit', async e => {
   const town = document.getElementById('fTown').value.trim();
   const phone = document.getElementById('fPhone').value.trim();
   const hours = document.getElementById('fHours').value.trim() || 'වේලාව සඳහන් නැත';
-  const services = getSelectedServicesString() || 'General vehicle repair';
+  const svcText = getSelectedServicesString();
+  const partsData = getSelectedPartsData();
+  let services = '';
+  if (listingType === 'parts'){
+    services = partsData.summary ? `Spare Parts Shop — ${partsData.summary}` : 'Spare Parts Shop';
+  } else if (listingType === 'both'){
+    const chunks = [];
+    if (svcText) chunks.push(svcText);
+    if (partsData.summary) chunks.push(`Parts — ${partsData.summary}`);
+    services = `Garage & Spare Parts — ${chunks.join(' | ') || 'General vehicle repair'}`;
+  } else {
+    services = svcText || 'General vehicle repair';
+  }
   const vehicles = [...document.querySelectorAll('#addForm .checks input[type=checkbox][value]:checked')].map(c => c.value);
   const open24 = document.getElementById('f24').checked;
-  const recovery = document.getElementById('fRec').checked;
+  const recovery = listingType === 'parts' ? false : document.getElementById('fRec').checked;
 
   if (!name || !town || !phone) return toast(L.toastRequired);
   if (!formGps){
@@ -1963,10 +2078,13 @@ document.getElementById('addForm').addEventListener('submit', async e => {
   const accLine = (formGps.acc !== null && Number.isFinite(formGps.acc))
     ? `±${Math.round(formGps.acc)}m (GPS)`
     : 'Manual Map Pin';
-  const finalVehicles = vehicles.length ? vehicles : ['කාර්'];
+  const combinedVehicles = listingType === 'parts'
+    ? partsData.vehicles
+    : (listingType === 'both' ? [...new Set([...vehicles, ...partsData.vehicles])] : vehicles);
+  const finalVehicles = combinedVehicles.length ? combinedVehicles : ['කාර්'];
 
   const waMsg =
-`🔧 *SLGaraj - අනුමැතිය සඳහා නව ගරාජ් එකක්*
+`${listingType === 'parts' ? '⚙️ *SLGaraj - අනුමැතිය සඳහා නව Spare Parts Shop එකක්*' : (listingType === 'both' ? '🔧 *SLGaraj - අනුමැතිය සඳහා නව ගරාජ් & Spare Parts Shop එකක්*' : '🔧 *SLGaraj - අනුමැතිය සඳහා නව ගරාජ් එකක්*')}
 *නම:* ${name}
 *නගරය:* ${town}
 *දුරකථන:* ${phone}
@@ -1998,6 +2116,8 @@ document.getElementById('addForm').addEventListener('submit', async e => {
 
     document.getElementById('addForm').reset();
     clearServiceChips();
+    clearPartsChips();
+    setListingType('garage');
     formGps = null;
     if (pickerMap && pickerAccCircle){
       pickerMap.removeLayer(pickerAccCircle);
@@ -2219,6 +2339,156 @@ function clearServiceChips(){
   if (other) other.value = '';
   updateSvcCount();
 }
+
+function isPartsOnly(g){
+  return g.type === 'parts' || /^\s*spare\s*parts?\s*shop\b/i.test(String(g.services || ''));
+}
+function isPartsShop(g){
+  if (g.type === 'parts' || g.type === 'both') return true;
+  return /\bspare\s*parts?\s*shop\b|\bgarage\s*&\s*spare\s*parts?\b/i.test(String(g.services || ''));
+}
+function isPartsQuery(rawQuery){
+  const q = normalizeText(rawQuery);
+  if (!q) return false;
+  return q.split(/\s+/).filter(Boolean).some(tok =>
+    PARTS_TERMS.includes(tok) || (tok.length >= 5 && PARTS_TERMS.some(t => t.startsWith(tok)))
+  );
+}
+
+const PARTS_CATEGORIES = [
+  {
+    cat: 'Bike',
+    veh: 'බයික්',
+    label: { si:'🏍️ Bike Spare Parts (බයික්)', en:'🏍️ Bike Spare Parts', ta:'🏍️ Bike Spare Parts (பைக்)' },
+    items: ['Bajaj','TVS','Hero','Honda','Yamaha','Suzuki','KTM','Chinese / Universal']
+  },
+  {
+    cat: 'Three-Wheel',
+    veh: 'ත්‍රීවීල්',
+    label: { si:'🛺 Three-Wheel Spare Parts (ත්‍රීවීල්)', en:'🛺 Three-Wheel Spare Parts', ta:'🛺 Three-Wheel Spare Parts' },
+    items: ['Bajaj','TVS','Piaggio','Atul','Mahindra']
+  },
+  {
+    cat: 'Car',
+    veh: 'කාර්',
+    label: { si:'🚗 Car / Van Spare Parts (කාර් / වෑන්)', en:'🚗 Car / Van Spare Parts', ta:'🚗 Car / Van Spare Parts' },
+    items: ['Toyota','Honda','Nissan','Mazda','Suzuki','Mitsubishi','Hyundai','Kia','Isuzu','Perodua','Micro','BMW / Benz / Euro']
+  },
+  {
+    cat: 'Parts',
+    veh: null,
+    label: { si:'📦 කොටස් වර්ග (Parts Type & Common)', en:'📦 Parts Type & Fast-Moving', ta:'📦 பொருட்கள் & வகைகள்' },
+    items: ['Genuine / OEM','Reconditioned / Used','Tyres & Tubes','Batteries','Engine Oil & Lubricants','Filters & Plugs','Brake Pads & Cables','Lights & Electrical','Chains & Sprockets']
+  }
+];
+
+let listingType = 'garage';
+const selectedParts = new Set();
+
+function updatePartsCount(){
+  const el = document.getElementById('partsSelectedCount');
+  if (!el) return;
+  const fn = t().partsPicked;
+  el.textContent = typeof fn === 'function' ? fn(selectedParts.size) : '';
+}
+
+function renderPartsChips(){
+  const box = document.getElementById('partsChipsContainer');
+  if (!box) return;
+  box.innerHTML = '';
+
+  PARTS_CATEGORIES.forEach(group => {
+    const lbl = document.createElement('div');
+    lbl.className = 'svc-group-lbl';
+    lbl.textContent = group.label[lang] || group.label.en;
+    box.appendChild(lbl);
+
+    const wrap = document.createElement('div');
+    wrap.className = 'svc-chips';
+    group.items.forEach(name => {
+      const key = `${group.cat}|${name}`;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const isOn = selectedParts.has(key);
+      btn.className = 'svc-chip parts-chip' + (isOn ? ' on' : '');
+      btn.setAttribute('aria-pressed', String(isOn));
+      btn.textContent = name;
+      btn.addEventListener('click', () => {
+        if (selectedParts.has(key)){
+          selectedParts.delete(key);
+          btn.classList.remove('on');
+          btn.setAttribute('aria-pressed', 'false');
+        } else {
+          selectedParts.add(key);
+          btn.classList.add('on');
+          btn.setAttribute('aria-pressed', 'true');
+        }
+        updatePartsCount();
+      });
+      wrap.appendChild(btn);
+    });
+    box.appendChild(wrap);
+  });
+  updatePartsCount();
+}
+
+function getSelectedPartsData(){
+  const byCat = new Map();
+  const vehSet = new Set();
+  PARTS_CATEGORIES.forEach(group => {
+    const chosen = group.items.filter(name => selectedParts.has(`${group.cat}|${name}`));
+    if (chosen.length){
+      byCat.set(group.cat, chosen);
+      if (group.veh) vehSet.add(group.veh);
+    }
+  });
+  const lines = [];
+  byCat.forEach((vals, cat) => lines.push(`${cat}: ${vals.join(', ')}`));
+  const extra = (document.getElementById('fPartsOther')?.value || '')
+    .split(',').map(s => s.trim()).filter(Boolean);
+  if (extra.length) lines.push(`Other: ${[...new Set(extra)].join(', ')}`);
+  return { summary: lines.join(' | '), vehicles: [...vehSet] };
+}
+
+function clearPartsChips(){
+  selectedParts.clear();
+  document.querySelectorAll('#partsChipsContainer .parts-chip.on').forEach(btn => {
+    btn.classList.remove('on');
+    btn.setAttribute('aria-pressed', 'false');
+  });
+  const other = document.getElementById('fPartsOther');
+  if (other) other.value = '';
+  updatePartsCount();
+}
+
+function updateListingTypeUI(){
+  const L = t();
+  document.querySelectorAll('#typeToggle .type-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.type === listingType);
+  });
+  const isParts = listingType === 'parts';
+  const isBoth = listingType === 'both';
+  document.getElementById('vehiclesSection').classList.toggle('hidden', isParts);
+  document.getElementById('svcSection').classList.toggle('hidden', isParts);
+  document.getElementById('partsSection').classList.toggle('hidden', !isParts && !isBoth);
+  document.getElementById('fRecLabel').classList.toggle('hidden', isParts);
+
+  const lName = document.getElementById('lName');
+  const fName = document.getElementById('fName');
+  if (isParts){ lName.textContent = L.lShopName; fName.placeholder = L.phShopName; }
+  else if (isBoth){ lName.textContent = L.lBothName; fName.placeholder = L.phBothName; }
+  else { lName.textContent = L.lName; fName.placeholder = L.phName; }
+}
+
+function setListingType(type){
+  listingType = (type === 'parts' || type === 'both') ? type : 'garage';
+  updateListingTypeUI();
+}
+
+document.getElementById('typeToggle').addEventListener('click', e => {
+  const btn = e.target.closest('.type-btn');
+  if (btn) setListingType(btn.dataset.type);
+});
 
 
 (function init(){
