@@ -481,6 +481,59 @@ html[lang="ta"] .brand-text small{letter-spacing:0;text-transform:none}
   .nearby-btn{font-size:11.5px;padding:10px 8px}
   .brand-text h1{font-size:18px}
 }
+.svc-group-lbl {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: var(--text-dim);
+  margin: 11px 0 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+.svc-group-lbl:first-child { margin-top: 2px; }
+html[lang="si"] .svc-group-lbl,
+html[lang="ta"] .svc-group-lbl {
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 11.5px;
+}
+.svc-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.svc-chip {
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--glass);
+  color: var(--text-dim);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.15s ease;
+  line-height: 1.25;
+}
+.svc-chip:hover {
+  border-color: rgba(245,158,11,.45);
+  color: var(--text);
+}
+.svc-chip.on {
+  border-color: rgba(245,158,11,.65);
+  background: rgba(245,158,11,.18);
+  color: var(--accent-text);
+  box-shadow: 0 3px 10px rgba(245,158,11,.16);
+}
+[data-theme="light"] .svc-chip.on {
+  border-color: #d97706;
+  background: #fffbeb;
+  color: #b45309;
+}
+.svc-selected-count {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--accent-text);
+  margin-left: 6px;
+}
 </style>
 </head>
 
@@ -652,7 +705,11 @@ html[lang="ta"] .brand-text small{letter-spacing:0;text-transform:none}
           </div>
         </div>
 
-        <div class="field"><label id="lServices"></label><textarea id="fServices" rows="2"></textarea></div>
+        <div class="field">
+          <label><span id="lServices"></span><span class="svc-selected-count" id="svcSelectedCount"></span></label>
+          <div id="svcChipsContainer"></div>
+          <input type="text" id="fServicesOther" style="margin-top:10px">
+        </div>
 
         <div class="field">
           <label id="lSpecial"></label>
@@ -746,6 +803,8 @@ const I18N = {
     gpsErrTimeout: 'වේලාව ඉක්මවිය. එළිමහන් තැනක සිට නැවත ඔබන්න.',
     gpsErrNoSupport: 'මේ browser එකේ GPS පහසුකම නැත.',
     lVehicles: 'වාහන වර්ග', lServices: 'සේවාවන්', phServices: 'එන්ජින් රෙපෙයාර්, ඔයිල් මාරු කිරීම...',
+    phServicesOther: 'වෙනත් සේවා (අත්‍යවශ්‍ය නෑ) — උදා: LPG kit, Audio...',
+    svcPicked: (n) => n > 0 ? `(${n} තෝරාගත්තා)` : '',
     lSpecial: 'විශේෂ සේවා', c24: '⚡ 24 පැයම විවෘතයි', cRec: '🛠️ Recovery / Towing සේවාව',
     approvalNote: 'වැරදි තොරතුරු නැවැත්වීමට, ඔබ එවන දත්ත අප විසින් පරීක්ෂා කර අනුමත කළ පසු පමණක් SLGaraj ලැයිස්තුවට එකතු කෙරේ.',
     submitBtn: 'අනුමැතිය සඳහා ඉදිරිපත් කරන්න',
@@ -818,6 +877,8 @@ const I18N = {
     gpsErrTimeout: 'GPS request timed out. Step outdoors and try again.',
     gpsErrNoSupport: 'GPS is not supported by this browser.',
     lVehicles: 'Vehicle Types', lServices: 'Services', phServices: 'Engine repair, oil change...',
+    phServicesOther: 'Other services (optional) — e.g. LPG kit, Audio...',
+    svcPicked: (n) => n > 0 ? `(${n} selected)` : '',
     lSpecial: 'Special Services', c24: '⚡ Open 24 Hours', cRec: '🛠️ Recovery / Towing Service',
     approvalNote: 'To prevent inaccurate listings, submissions are reviewed and approved by our admin before appearing publicly.',
     submitBtn: 'Submit for Approval',
@@ -890,6 +951,8 @@ const I18N = {
     gpsErrTimeout: 'நேரம் முடிந்தது. வெளியில் நின்று மீண்டும் முயலவும்.',
     gpsErrNoSupport: 'இந்த browser இல் GPS வசதி இல்லை.',
     lVehicles: 'வாகன வகைகள்', lServices: 'சேவைகள்', phServices: 'என்ஜின் பழுது, ஆயில் மாற்றம்...',
+    phServicesOther: 'வேறு சேவைகள் (விருப்பத்திற்கு) — எ.கா: LPG kit, Audio...',
+    svcPicked: (n) => n > 0 ? `(${n} தேர்வு)` : '',
     lSpecial: 'சிறப்புச் சேவைகள்', c24: '⚡ 24 மணிநேரம்', cRec: '🛠️ Recovery / Towing சேவை',
     approvalNote: 'தவறான தகவல்களைத் தவிர்க்க, நீங்கள் அனுப்பும் விவரங்கள் நிர்வாகியால் சரிபார்க்கப்பட்டு அங்கீகரிக்கப்பட்ட பின்பே பட்டியலில் சேர்க்கப்படும்.',
     submitBtn: 'அனுமதிக்காகச் சமர்ப்பிக்கவும்',
@@ -1474,7 +1537,9 @@ function applyLang(newLang){
   document.getElementById('tMapTip').textContent = L.mapDragTip;
   document.getElementById('lVehicles').textContent = L.lVehicles;
   document.getElementById('cCar').textContent = L.fCar; document.getElementById('cThree').textContent = L.fThree; document.getElementById('cBike').textContent = L.fBike;
-  document.getElementById('lServices').textContent = L.lServices; document.getElementById('fServices').placeholder = L.phServices;
+  document.getElementById('lServices').textContent = L.lServices;
+  document.getElementById('fServicesOther').placeholder = L.phServicesOther;
+  renderServiceChips();
   document.getElementById('lSpecial').textContent = L.lSpecial;
   document.getElementById('c24').textContent = L.c24; document.getElementById('cRec').textContent = L.cRec;
   document.getElementById('tApprovalNote').textContent = L.approvalNote;
@@ -1494,21 +1559,106 @@ function applyLang(newLang){
   render();
 }
 
+const TOWING_TERMS = ['towing','tow','recovery','carrier','flatbed','winch','crane','breakdown','ටෝවින්','ටෝවිං','රිකවරි','වින්ච්','ඇදගෙන','இழுவை','டோவிங்','ரீகவரி'];
+
+const SEARCH_SYNONYMS = [
+  TOWING_TERMS,
+  ['24/7','24h','24','open24','24 hours','night','රෑ','පැය 24','24 மணி'],
+  ['oil','engine oil','oil change','lubricant','full service','තෙල්','ඔයිල්','එන්ජින් ඔයිල්','எண்ணெய்'],
+  ['tyre','tire','puncture','puncher','patch','tube','flat tyre','flat tire','ටයර්','පැච්','පන්චර්','டயர்','பஞ்சர்'],
+  ['battery','jump','jump start','jumpstart','බැටරි','බැට්රි','பேட்டரி'],
+  ['ac','a/c','air condition','aircon','ac gas','ac repair','ඒසී','ஏசி'],
+  ['fuel','petrol','diesel','fuel delivery','තෙල්','පෙට්‍රල්','ඩීසල්','பெட்ரோல்','டீசல்'],
+  ['key','lockout','locked out','unlock','යතුර','යතුරු','சாவி'],
+  ['brake','brakes','brake pad','බ්‍රේක්','பிரேக்'],
+  ['bike','motorcycle','motorbike','scooter','බයික්','මෝටර්සයිකල්','යතුරුපැදි','பைக்','ஸ்கூட்டர்'],
+  ['three-wheel','threewheel','three wheel','tuk','tuktuk','ත්‍රීවීල්','ත්‍රීවිල්','ටුක්','ஆட்டோ'],
+  ['car','van','suv','කාර්','වෑන්','கார்','வேன்'],
+  ['electric','electrical','auto electrical','wiring','alternator','starter','වයරින්','ඉලෙක්ට්‍රිකල්','மின்சார'],
+  ['hybrid','ev','efi','scan','scanning','computer scan','හයිබ්‍රිඩ්','ස්කෑන්','ஹைப்ரிட்'],
+  ['paint','painting','tinker','tinkering','dent','body','ටින්කර්','ටින්කරින්','පේන්ට්','පේන්ටින්'],
+  ['weld','welding','වෙල්ඩින්','වෙල්ඩිං','வெல்டிங்'],
+  ['alignment','wheel alignment','balancing','wheel balance','එලයින්මන්ට්','බැලන්සින්'],
+  ['radiator','coolant','overheat','cooling','රේඩියේටර්','කූලන්ට්'],
+  ['clutch','gear','gearbox','auto gearbox','automatic gearbox','ක්ලච්','ගියර්','ගියර් බොක්ස්'],
+  ['tuneup','tune-up','tune up','ටියුන් අප්'],
+  ['suspension','shocks','shock absorber','සස්පෙන්ෂන්','ෂොක්'],
+  ['steering','power steering','ස්ටියරින්'],
+  ['exhaust','silencer','muffler','සයිලන්සර්'],
+  ['windscreen','windshield','glass','වීදුරු','වින්ඩ්ස්ක්‍රීන්','கண்ணாடி'],
+  ['injector','injector pump','diesel pump','ඉන්ජෙක්ටර්'],
+  ['wash','car wash','interior','detailing','වොෂ්','සේදීම'],
+  ['timing','timing belt','ටයිමින් බෙල්ට්']
+];
+
+const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+function termMatches(haystack, term){
+  if (/^[a-z0-9]{1,2}$/.test(term)){
+    return new RegExp(`\\b${escRe(term)}\\b`, 'i').test(haystack);
+  }
+  return haystack.includes(term);
+}
+
+function expandToken(token){
+  const out = new Set([token]);
+  for (const group of SEARCH_SYNONYMS){
+    if (group.some(k => k === token || (token.length >= 4 && !k.includes(' ') && k.startsWith(token)))){
+      group.forEach(k => out.add(k));
+    }
+  }
+  return [...out];
+}
+
+function matchesSearch(g, rawQuery){
+  const q = normalizeText(rawQuery);
+  if (!q) return true;
+  const hay = normalizeText([
+    g.name,
+    g.town,
+    g.address || '',
+    g.services || '',
+    g.keywords || '',
+    (Array.isArray(g.vehicles) ? g.vehicles.join(' ') : (g.vehicles || '')),
+    g.recovery ? 'recovery towing tow carrier flatbed winch breakdown ටෝවින් රිකවරි இழுவை' : '',
+    g.open24 ? '24/7 24h 24 hours open24 පැය 24 24 மணி' : ''
+  ].join(' '));
+  const tokens = q.split(/\s+/).filter(Boolean);
+  return tokens.every(tok => expandToken(tok).some(term => termMatches(hay, term)));
+}
+
+function isTowingQuery(rawQuery){
+  const q = normalizeText(rawQuery);
+  if (!q) return false;
+  return q.split(/\s+/).filter(Boolean).some(tok =>
+    TOWING_TERMS.includes(tok) || (tok.length >= 4 && TOWING_TERMS.some(t => t.startsWith(tok)))
+  );
+}
+
 function getFiltered(ignoreRadius = false){
   const q = normalizeText(state.query);
+  const towingBoost = isTowingQuery(q);
   let list = garages.filter(g => {
     if (!hasValidPhoneAndCoords(g)) return false;
-    const hay = normalizeText([g.name, g.town, g.address || '', g.services, g.keywords || '', (g.vehicles || []).join(' ')].join(' '));
-    if (q && !hay.includes(q)) return false;
+    if (q && !matchesSearch(g, q)) return false;
     if (!ignoreRadius && state.radius !== null && distInfo(g).km > state.radius) return false;
     if (state.filter === 'all') return true;
     if (state.filter === '24/7') return g.open24;
     if (state.filter === 'recovery') return g.recovery;
     return Array.isArray(g.vehicles) && g.vehicles.includes(state.filter);
   });
-  if (state.sort === 'distance') list.sort((a,b) => distInfo(a).km - distInfo(b).km);
-  else if (state.sort === 'rating') list.sort((a,b) => (hasRating(b) ? Number(b.rating) : -1) - (hasRating(a) ? Number(a.rating) : -1) || (Number(b.reviews) || 0) - (Number(a.reviews) || 0));
-  else list.sort((a,b) => String(a.name || '').localeCompare(String(b.name || '')));
+  if (state.sort === 'distance'){
+    list.sort((a,b) => {
+      if (towingBoost && Boolean(b.recovery) !== Boolean(a.recovery)){
+        return (b.recovery ? 1 : 0) - (a.recovery ? 1 : 0);
+      }
+      return distInfo(a).km - distInfo(b).km;
+    });
+  } else if (state.sort === 'rating'){
+    list.sort((a,b) => (hasRating(b) ? Number(b.rating) : -1) - (hasRating(a) ? Number(a.rating) : -1) || (Number(b.reviews) || 0) - (Number(a.reviews) || 0));
+  } else {
+    list.sort((a,b) => String(a.name || '').localeCompare(String(b.name || '')));
+  }
   return list;
 }
 
@@ -1797,7 +1947,7 @@ document.getElementById('addForm').addEventListener('submit', async e => {
   const town = document.getElementById('fTown').value.trim();
   const phone = document.getElementById('fPhone').value.trim();
   const hours = document.getElementById('fHours').value.trim() || 'වේලාව සඳහන් නැත';
-  const services = document.getElementById('fServices').value.trim() || 'General vehicle repair';
+  const services = getSelectedServicesString() || 'General vehicle repair';
   const vehicles = [...document.querySelectorAll('#addForm .checks input[type=checkbox][value]:checked')].map(c => c.value);
   const open24 = document.getElementById('f24').checked;
   const recovery = document.getElementById('fRec').checked;
@@ -1847,6 +1997,7 @@ document.getElementById('addForm').addEventListener('submit', async e => {
     if (!out || !out.ok) throw new Error(out?.error || 'Save failed');
 
     document.getElementById('addForm').reset();
+    clearServiceChips();
     formGps = null;
     if (pickerMap && pickerAccCircle){
       pickerMap.removeLayer(pickerAccCircle);
@@ -1902,6 +2053,12 @@ document.addEventListener('keydown', e => {
   else img.addEventListener('error', showFallback, { once: true });
 })();
 
+function toBool(v){
+  if (v === true || v === 1) return true;
+  const s = String(v ?? '').trim().toLowerCase();
+  return s === 'true' || s === 'yes' || s === '1' || s === 'ඔව්';
+}
+
 function normalizeSheetGarage(g, fallbackIdx = 0){
   const idx = Number.isFinite(Number(g.photoIndex)) ? Number(g.photoIndex) : 0;
   const safeId = String(g.id || '').trim() || ('s_' + fallbackIdx);
@@ -1910,6 +2067,9 @@ function normalizeSheetGarage(g, fallbackIdx = 0){
     id: safeId,
     lat: Number(g.lat),
     lng: Number(g.lng),
+    services: String(g.services ?? ''),
+    open24: toBool(g.open24),
+    recovery: toBool(g.recovery),
     vehicles: Array.isArray(g.vehicles) && g.vehicles.length ? g.vehicles : ['කාර්'],
     photos: (Array.isArray(g.photos) && g.photos.length) ? g.photos : (PHOTOS[idx] || PHOTOS[0])
   };
@@ -1940,6 +2100,126 @@ async function loadApprovedFromSheet(){
     }
   } catch (err){}
 }
+
+const SERVICE_CATEGORIES = [
+  {
+    label: { si:'හදිසි / Roadside', en:'Emergency / Roadside', ta:'அவசர / Roadside' },
+    items: [
+      { val:'Flat Tyre / Puncture', si:'පැච් / Flat Tyre', en:'Flat Tyre / Puncture', ta:'பஞ்சர் / Flat Tyre' },
+      { val:'Battery Jump Start', si:'බැටරි Jump Start', en:'Battery Jump Start', ta:'பேட்டரி Jump Start' },
+      { val:'New Battery', si:'අලුත් බැටරි', en:'New Battery', ta:'புதிய பேட்டரி' },
+      { val:'Fuel Delivery', si:'ඉන්ධන ගෙනත් දීම', en:'Fuel Delivery', ta:'எரிபொருள் விநியோகம்' },
+      { val:'Key Lockout', si:'යතුරු Lockout', en:'Key Lockout', ta:'சாவி Lockout' },
+      { val:'Breakdown Rescue', si:'හදිසි Breakdown', en:'Breakdown Rescue', ta:'Breakdown உதவி' }
+    ]
+  },
+  {
+    label: { si:'එන්ජින් සහ Mechanical', en:'Engine & Mechanical', ta:'என்ஜின் & Mechanical' },
+    items: [
+      { val:'Engine Repair', si:'Engine Repair', en:'Engine Repair', ta:'என்ஜின் பழுது' },
+      { val:'Engine Oil / Full Service', si:'Engine Oil / සර්විස්', en:'Engine Oil / Full Service', ta:'Engine Oil / சர்வீஸ்' },
+      { val:'Tune-up', si:'Tune-up', en:'Tune-up', ta:'Tune-up' },
+      { val:'Brake Repair', si:'බ්‍රේක් (Brakes)', en:'Brake Repair', ta:'பிரேக் (Brakes)' },
+      { val:'Clutch & Gearbox', si:'ක්ලච් / Gearbox', en:'Clutch & Gearbox', ta:'கிளட்ச் / Gearbox' },
+      { val:'Suspension & Shocks', si:'Suspension / ෂොක්ස්', en:'Suspension & Shocks', ta:'Suspension / Shocks' },
+      { val:'Radiator / Cooling', si:'Radiator / කූලන්ට්', en:'Radiator / Cooling', ta:'Radiator / Cooling' },
+      { val:'Timing Belt', si:'Timing Belt', en:'Timing Belt', ta:'Timing Belt' },
+      { val:'Steering / Power Steering', si:'Steering / Power Steering', en:'Steering / Power Steering', ta:'Steering' },
+      { val:'Exhaust / Silencer', si:'සයිලන්සර් / Exhaust', en:'Exhaust / Silencer', ta:'சைலன்சர் / Exhaust' }
+    ]
+  },
+  {
+    label: { si:'Electrical, AC සහ Hybrid', en:'Electrical, AC & Hybrid', ta:'மின்சாரம், AC & Hybrid' },
+    items: [
+      { val:'Auto Electrical', si:'Auto Electrical / වයරින්', en:'Auto Electrical', ta:'Auto Electrical' },
+      { val:'AC Repair & Gas', si:'AC Repair & Gas', en:'AC Repair & Gas', ta:'AC பழுது & Gas' },
+      { val:'Starter & Alternator', si:'Starter / Alternator', en:'Starter & Alternator', ta:'Starter / Alternator' },
+      { val:'EFI / Computer Scan', si:'EFI / Computer Scan', en:'EFI / Computer Scan', ta:'EFI / Computer Scan' },
+      { val:'Hybrid / EV Service', si:'Hybrid / EV Service', en:'Hybrid / EV Service', ta:'Hybrid / EV Service' }
+    ]
+  },
+  {
+    label: { si:'ටයර්, Body සහ අනිත් සේවා', en:'Tyres, Body & Other', ta:'டயர், Body & இதரவை' },
+    items: [
+      { val:'Wheel Alignment & Balance', si:'Wheel Alignment / Balance', en:'Wheel Alignment & Balance', ta:'Wheel Alignment' },
+      { val:'Tyre Change', si:'ටයර් මාරු කිරීම', en:'Tyre Change', ta:'டயர் மாற்றம்' },
+      { val:'Tinker & Paint', si:'ටින්කර් / පේන්ට්', en:'Tinker & Paint', ta:'Tinker & Paint' },
+      { val:'Welding', si:'වෙල්ඩින් (Welding)', en:'Welding', ta:'வெல்டிங் (Welding)' },
+      { val:'Windscreen / Glass', si:'Windscreen / වීදුරු', en:'Windscreen / Glass', ta:'கண்ணாடி / Windscreen' },
+      { val:'Diesel / Injector Pump', si:'Diesel / Injector Pump', en:'Diesel / Injector Pump', ta:'Diesel / Injector Pump' },
+      { val:'Car Wash & Interior', si:'Car Wash / Interior', en:'Car Wash & Interior', ta:'Car Wash / Interior' }
+    ]
+  }
+];
+
+const selectedServices = new Set();
+
+function updateSvcCount(){
+  const el = document.getElementById('svcSelectedCount');
+  if (!el) return;
+  const fn = t().svcPicked;
+  el.textContent = typeof fn === 'function' ? fn(selectedServices.size) : '';
+}
+
+function renderServiceChips(){
+  const box = document.getElementById('svcChipsContainer');
+  if (!box) return;
+  box.innerHTML = '';
+
+  SERVICE_CATEGORIES.forEach(cat => {
+    const lbl = document.createElement('div');
+    lbl.className = 'svc-group-lbl';
+    lbl.textContent = cat.label[lang] || cat.label.en;
+    box.appendChild(lbl);
+
+    const wrap = document.createElement('div');
+    wrap.className = 'svc-chips';
+    cat.items.forEach(item => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const isOn = selectedServices.has(item.val);
+      btn.className = 'svc-chip' + (isOn ? ' on' : '');
+      btn.dataset.val = item.val;
+      btn.setAttribute('aria-pressed', String(isOn));
+      btn.textContent = item[lang] || item.en;
+      btn.addEventListener('click', () => {
+        if (selectedServices.has(item.val)){
+          selectedServices.delete(item.val);
+          btn.classList.remove('on');
+          btn.setAttribute('aria-pressed', 'false');
+        } else {
+          selectedServices.add(item.val);
+          btn.classList.add('on');
+          btn.setAttribute('aria-pressed', 'true');
+        }
+        updateSvcCount();
+      });
+      wrap.appendChild(btn);
+    });
+    box.appendChild(wrap);
+  });
+  updateSvcCount();
+}
+
+function getSelectedServicesString(){
+  const extra = (document.getElementById('fServicesOther')?.value || '')
+    .split(',')
+    .map(s => s.trim())
+    .filter(Boolean);
+  return [...new Set([...selectedServices, ...extra])].join(', ');
+}
+
+function clearServiceChips(){
+  selectedServices.clear();
+  document.querySelectorAll('#svcChipsContainer .svc-chip.on').forEach(btn => {
+    btn.classList.remove('on');
+    btn.setAttribute('aria-pressed', 'false');
+  });
+  const other = document.getElementById('fServicesOther');
+  if (other) other.value = '';
+  updateSvcCount();
+}
+
 
 (function init(){
   mergeGarages(loadJSON(LS.sheetCache, []));
