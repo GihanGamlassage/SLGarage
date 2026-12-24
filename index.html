@@ -217,7 +217,7 @@ html[lang="ta"] .brand-text small{letter-spacing:0;text-transform:none}
   border:1px solid var(--border);border-radius:var(--radius);transition:transform .25s,border-color .25s;
 }
 .card:hover{transform:translateY(-3px);border-color:rgba(245,158,11,.38)}
-.card-media{position:relative;height:148px;width:100%;overflow:hidden;background:#0f172a}
+.card-media{position:relative;height:auto;aspect-ratio:2 / 1;width:100%;overflow:hidden;background:#0f172a}
 .card-media img{width:100%;height:100%;object-fit:cover;display:block}
 .card-media::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(7,11,20,.78) 0%,transparent 65%)}
 .media-top{position:absolute;top:11px;left:11px;right:11px;display:flex;justify-content:space-between;align-items:center;z-index:3}
@@ -410,7 +410,56 @@ html[lang="ta"] .brand-text small{letter-spacing:0;text-transform:none}
   border:0;background:rgba(15,23,42,.82);color:#fff;display:grid;place-items:center;
   cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.3);
 }
+.photo-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.photo-pick-btn.cam{border-color:rgba(245,158,11,.48);background:rgba(245,158,11,.10);color:var(--accent-text)}
+.photo-preview-wrap img{display:block;width:100%;height:auto;aspect-ratio:2 / 1;object-fit:cover}
+.photo-recrop-btn{
+  position:absolute;top:8px;left:8px;height:32px;padding:0 11px;border-radius:999px;
+  border:1px solid rgba(255,255,255,.22);background:rgba(15,23,42,.82);color:#fff;
+  font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:5px;
+  cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.3);
+}
 .photo-hint{margin-top:8px;font-size:11.5px;color:var(--text-dim);line-height:1.45}
+
+.crop-overlay{
+  position:fixed;inset:0;z-index:180;background:rgba(3,7,18,.88);backdrop-filter:blur(8px);
+  display:none;align-items:center;justify-content:center;padding:16px;
+}
+.crop-overlay.show{display:flex}
+.crop-modal{
+  width:min(96vw,480px);max-height:92vh;overflow-y:auto;background:var(--sheet);
+  border:1px solid var(--border-strong);border-radius:22px;padding:16px;
+  box-shadow:0 24px 60px rgba(0,0,0,.5);
+}
+.crop-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.crop-head h3{margin:0;font-size:16px;font-weight:800;color:var(--text)}
+.crop-x{
+  width:32px;height:32px;border-radius:50%;border:1px solid var(--border-strong);
+  background:var(--glass);color:var(--text);display:grid;place-items:center;cursor:pointer;
+}
+.crop-tip{margin:0 0 12px;font-size:12px;color:var(--text-dim);line-height:1.45}
+.crop-stage{
+  position:relative;width:100%;aspect-ratio:2 / 1;border-radius:14px;overflow:hidden;
+  background:#090d16;border:2px solid rgba(245,158,11,.78);touch-action:none;
+  cursor:grab;user-select:none;-webkit-user-select:none;
+}
+.crop-stage:active{cursor:grabbing}
+.crop-stage canvas{display:block;width:100%;height:100%}
+.crop-controls{display:flex;align-items:center;gap:10px;margin:14px 0}
+.crop-zoom-lbl{font-size:12px;font-weight:700;color:var(--text-dim);white-space:nowrap}
+.crop-controls input[type="range"]{flex:1;accent-color:#f59e0b}
+.crop-rot-btn{
+  display:inline-flex;align-items:center;gap:5px;padding:8px 11px;border-radius:10px;
+  border:1px solid var(--border-strong);background:var(--glass);color:var(--text);
+  font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;
+}
+.crop-btns{display:grid;grid-template-columns:1fr 1.3fr;gap:8px}
+.crop-cancel,.crop-apply{
+  padding:12px;border-radius:12px;font-size:13.5px;font-weight:800;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+}
+.crop-cancel{border:1px solid var(--border-strong);background:var(--glass);color:var(--text)}
+.crop-apply{border:0;background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff}
 
 .approval-note{
   display:flex;align-items:flex-start;gap:9px;margin:12px 0 6px;
@@ -448,7 +497,8 @@ html[lang="ta"] .brand-text small{letter-spacing:0;text-transform:none}
 .sheet-close{position:absolute;top:16px;right:16px;width:36px;height:36px;border-radius:50%;cursor:pointer;background:rgba(7,11,20,.65);border:1px solid var(--border-strong);color:#fff;display:grid;place-items:center;z-index:10}
 
 .gallery{display:flex;gap:10px;overflow-x:auto;margin-bottom:16px;scrollbar-width:none}
-.gallery img{height:185px;min-width:85%;object-fit:cover;border-radius:16px;border:1px solid var(--border)}
+.gallery img{height:auto;aspect-ratio:2 / 1;min-width:85%;object-fit:cover;border-radius:16px;border:1px solid var(--border)}
+.gallery img:only-child{min-width:100%;width:100%}
 
 .sheet-head{display:flex;gap:14px;align-items:flex-start;margin-bottom:16px;padding-right:40px}
 .sheet-head h2{margin:0 0 6px;font-size:19px;font-weight:800}
@@ -790,13 +840,24 @@ html[lang="ta"] .svc-group-lbl {
         <div class="field">
           <label id="lPhoto"></label>
           <div class="photo-box" id="photoBox">
+            <input type="file" id="fPhotoCam" accept="image/*" capture="environment" class="hidden">
             <input type="file" id="fPhoto" accept="image/*" class="hidden">
-            <button type="button" class="photo-pick-btn" id="pickPhotoBtn">
-              <i data-lucide="camera" style="width:17px;height:17px"></i>
-              <span id="tPhotoBtn"></span>
-            </button>
+            <div class="photo-actions">
+              <button type="button" class="photo-pick-btn cam" id="pickCamBtn">
+                <i data-lucide="camera" style="width:17px;height:17px"></i>
+                <span id="tPhotoCamBtn"></span>
+              </button>
+              <button type="button" class="photo-pick-btn" id="pickAlbumBtn">
+                <i data-lucide="image" style="width:17px;height:17px"></i>
+                <span id="tPhotoAlbumBtn"></span>
+              </button>
+            </div>
             <div class="photo-preview-wrap hidden" id="photoPreviewWrap">
               <img id="photoPreviewImg" alt="Preview">
+              <button type="button" class="photo-recrop-btn" id="recropPhotoBtn">
+                <i data-lucide="crop" style="width:14px;height:14px"></i>
+                <span id="tRecropBtn"></span>
+              </button>
               <button type="button" class="photo-remove-btn" id="removePhotoBtn" aria-label="Remove photo">
                 <i data-lucide="x" style="width:16px;height:16px"></i>
               </button>
@@ -824,6 +885,33 @@ html[lang="ta"] .svc-group-lbl {
         </a>
         <button type="button" class="btn btn-ghost" id="sentCloseBtn" style="padding:13px"></button>
       </div>
+    </div>
+  </div>
+</div>
+
+<div class="crop-overlay" id="cropOverlay" role="dialog" aria-modal="true">
+  <div class="crop-modal">
+    <div class="crop-head">
+      <h3 id="tCropTitle"></h3>
+      <button type="button" class="crop-x" id="cropCloseBtn" aria-label="Close">
+        <i data-lucide="x" style="width:16px;height:16px"></i>
+      </button>
+    </div>
+    <p class="crop-tip" id="tCropTip"></p>
+    <div class="crop-stage" id="cropStage">
+      <canvas id="cropCanvas"></canvas>
+    </div>
+    <div class="crop-controls">
+      <span class="crop-zoom-lbl" id="tCropZoom"></span>
+      <input type="range" id="cropZoomRange" min="1" max="3" step="0.01" value="1">
+      <button type="button" class="crop-rot-btn" id="cropRotateBtn">
+        <i data-lucide="rotate-cw" style="width:14px;height:14px"></i>
+        <span id="tCropRotate"></span>
+      </button>
+    </div>
+    <div class="crop-btns">
+      <button type="button" class="crop-cancel" id="cropCancelBtn"></button>
+      <button type="button" class="crop-apply" id="cropApplyBtn"></button>
     </div>
   </div>
 </div>
@@ -898,13 +986,18 @@ const I18N = {
     phServicesOther: 'වෙනත් සේවා (අත්‍යවශ්‍ය නෑ) — උදා: LPG kit, Audio...',
     svcPicked: (n) => n > 0 ? `(${n} තෝරාගත්තා)` : '',
     lSpecial: 'විශේෂ සේවා', c24: '⚡ 24 පැයම විවෘතයි', cRec: '🛠️ Recovery / Towing සේවාව',
-    lPhoto: 'ඡායාරූපය (අත්‍යවශ්‍ය නෑ)', photoBtn: 'Photo එකක් තෝරන්න / ගන්න',
-    photoBtnChange: 'වෙනත් Photo එකක් තෝරන්න',
-    photoHint: 'ගරාජ් / Shop එකේ නම පේන ඉස්සරහ Photo එකක් දැම්මොත් අඳුරගන්න ලේසියි.',
-    photoReady: (kb) => `Photo එක සූදානම් ✓ (~${kb} KB)`,
+    lPhoto: 'ඡායාරූපය (අත්‍යවශ්‍ය නෑ)',
+    photoCamBtn: 'Camera', photoAlbumBtn: 'Album / Gallery',
+    photoRecrop: 'Crop',
+    photoHint: 'නම / board එක පේන්න Camera එකෙන් ගන්න හෝ Album එකෙන් තෝරන්න — Crop කරලා හරියටම හදාගන්න පුළුවන්.',
+    photoReady: (kb) => `Photo එක Crop කරලා සූදානම් ✓ (~${kb} KB)`,
     photoTooBig: 'Photo එක හරිම විශාලයි හෝ කියවන්න බැරිවුණා. වෙනත් එකක් තෝරන්න.',
     photoNotImg: 'කරුණාකර Image file එකක් (JPG / PNG / WebP) තෝරන්න.',
     photoCompressing: 'Photo එක සූදානම් කරමින්...',
+    cropTitle: 'Photo එක Crop කරන්න',
+    cropTip: 'ඇඟිල්ලෙන් ඇදලා / Zoom කරලා ගරාජ් board එක කහ කොටුව ඇතුළට හරියටම ගන්න.',
+    cropZoom: 'Zoom', cropRotate: '90°',
+    cropCancel: 'අවලංගු කරන්න', cropApply: 'Crop කරලා යොදන්න',
     approvalNote: 'වැරදි තොරතුරු නැවැත්වීමට, ඔබ එවන දත්ත අප විසින් පරීක්ෂා කර අනුමත කළ පසු පමණක් SLGaraj ලැයිස්තුවට එකතු කෙරේ.',
     submitBtn: 'අනුමැතිය සඳහා ඉදිරිපත් කරන්න',
     sentTitle: 'ගරාජ් එක ලැබුණා! ✓',
@@ -985,13 +1078,18 @@ const I18N = {
     phServicesOther: 'Other services (optional) — e.g. LPG kit, Audio...',
     svcPicked: (n) => n > 0 ? `(${n} selected)` : '',
     lSpecial: 'Special Services', c24: '⚡ Open 24 Hours', cRec: '🛠️ Recovery / Towing Service',
-    lPhoto: 'Photo (Optional)', photoBtn: 'Choose / Take a Photo',
-    photoBtnChange: 'Change Photo',
-    photoHint: 'A clear front photo showing your shop sign helps drivers recognize it easily. (Auto-compressed)',
-    photoReady: (kb) => `Photo ready ✓ (~${kb} KB)`,
+    lPhoto: 'Photo (Optional)',
+    photoCamBtn: 'Camera', photoAlbumBtn: 'Album / Gallery',
+    photoRecrop: 'Crop',
+    photoHint: 'Snap a fresh photo with Camera or pick from Album — you can crop it so your shop sign fits nicely.',
+    photoReady: (kb) => `Cropped & ready ✓ (~${kb} KB)`,
     photoTooBig: 'Could not process this image or it is too large. Please try another photo.',
     photoNotImg: 'Please select an image file (JPG / PNG / WebP).',
     photoCompressing: 'Preparing photo...',
+    cropTitle: 'Crop Photo',
+    cropTip: 'Drag or pinch/zoom so your shop sign sits cleanly inside the frame.',
+    cropZoom: 'Zoom', cropRotate: '90°',
+    cropCancel: 'Cancel', cropApply: 'Apply Crop',
     approvalNote: 'To prevent inaccurate listings, submissions are reviewed and approved by our admin before appearing publicly.',
     submitBtn: 'Submit for Approval',
     sentTitle: 'Garage Submitted! ✓',
@@ -1072,13 +1170,18 @@ const I18N = {
     phServicesOther: 'வேறு சேவைகள் (விருப்பத்திற்கு) — எ.கா: LPG kit, Audio...',
     svcPicked: (n) => n > 0 ? `(${n} தேர்வு)` : '',
     lSpecial: 'சிறப்புச் சேவைகள்', c24: '⚡ 24 மணிநேரம்', cRec: '🛠️ Recovery / Towing சேவை',
-    lPhoto: 'புகைப்படம் (விருப்பத்திற்கு)', photoBtn: 'புகைப்படம் எடுக்க / தேர்வு செய்க',
-    photoBtnChange: 'வேறு புகைப்படம் தேர்வு செய்க',
-    photoHint: 'கடையின் பெயர்பலகை தெரியும் முன்பக்கப் படம் எளிதில் அடையாளம் காண உதவும். (தானாகச் சுருக்கப்படும்)',
-    photoReady: (kb) => `புகைப்படம் தயார் ✓ (~${kb} KB)`,
+    lPhoto: 'புகைப்படம் (விருப்பத்திற்கு)',
+    photoCamBtn: 'Camera', photoAlbumBtn: 'Album / Gallery',
+    photoRecrop: 'Crop',
+    photoHint: 'Camera மூலம் நேரடியாக எடுக்கலாம் அல்லது Album இலிருந்து தேர்வு செய்து Crop செய்யலாம்.',
+    photoReady: (kb) => `Crop செய்து தயார் ✓ (~${kb} KB)`,
     photoTooBig: 'இந்தப் படத்தைச் செயலாக்க முடியவில்லை. வேறு படத்தைத் தேர்வு செய்யவும்.',
     photoNotImg: 'தயவுசெய்து ஒரு படத்தைத் (JPG / PNG / WebP) தேர்வு செய்யவும்.',
     photoCompressing: 'புகைப்படம் தயாராகிறது...',
+    cropTitle: 'படத்தை Crop செய்க',
+    cropTip: 'கடையின் பெயர்பலகை பெட்டிக்குள் தெளிவாகத் தெரியும்படி இழுத்து / Zoom செய்யவும்.',
+    cropZoom: 'Zoom', cropRotate: '90°',
+    cropCancel: 'ரத்து செய்க', cropApply: 'Crop செய்க',
     approvalNote: 'தவறான தகவல்களைத் தவிர்க்க, நீங்கள் அனுப்பும் விவரங்கள் நிர்வாகியால் சரிபார்க்கப்பட்டு அங்கீகரிக்கப்பட்ட பின்பே பட்டியலில் சேர்க்கப்படும்.',
     submitBtn: 'அனுமதிக்காகச் சமர்ப்பிக்கவும்',
     sentTitle: 'கராஜ் விவரம் பெறப்பட்டது! ✓',
@@ -2566,30 +2669,53 @@ document.getElementById('typeToggle').addEventListener('click', e => {
 let formPhotoData = '';
 let formPhotoSizeKb = 0;
 let formPhotoBusy = false;
+let formPhotoOriginalCanvas = null;
+
+let cropWorkingCanvas = null;
+let cropZoom = 1;
+let cropPanX = 0;
+let cropPanY = 0;
+const cropPointers = new Map();
+let lastPinchDist = 0;
 
 function updateFormPhotoUI(){
   const L = t();
-  const btnTxt = document.getElementById('tPhotoBtn');
+  const camTxt = document.getElementById('tPhotoCamBtn');
+  const albTxt = document.getElementById('tPhotoAlbumBtn');
+  const recropTxt = document.getElementById('tRecropBtn');
   const previewWrap = document.getElementById('photoPreviewWrap');
   const previewImg = document.getElementById('photoPreviewImg');
   const hint = document.getElementById('tPhotoHint');
   const box = document.getElementById('photoBox');
-  const pickBtn = document.getElementById('pickPhotoBtn');
-  if (!btnTxt || !previewWrap || !previewImg || !hint || !box || !pickBtn) return;
+  const camBtn = document.getElementById('pickCamBtn');
+  const albBtn = document.getElementById('pickAlbumBtn');
+  const recropBtn = document.getElementById('recropPhotoBtn');
+
+  if (!camTxt || !albTxt || !previewWrap || !previewImg || !hint || !box || !camBtn || !albBtn) return;
 
   box.classList.toggle('has-photo', Boolean(formPhotoData));
-  pickBtn.disabled = formPhotoBusy;
+  camBtn.disabled = formPhotoBusy;
+  albBtn.disabled = formPhotoBusy;
+  camTxt.textContent = L.photoCamBtn;
+  albTxt.textContent = L.photoAlbumBtn;
+  if (recropTxt) recropTxt.textContent = L.photoRecrop;
+  if (recropBtn) recropBtn.classList.toggle('hidden', !formPhotoOriginalCanvas);
+
+  const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+  setTxt('tCropTitle', L.cropTitle);
+  setTxt('tCropTip', L.cropTip);
+  setTxt('tCropZoom', L.cropZoom);
+  setTxt('tCropRotate', L.cropRotate);
+  setTxt('cropCancelBtn', L.cropCancel);
+  setTxt('cropApplyBtn', L.cropApply);
 
   if (formPhotoBusy){
-    btnTxt.textContent = L.photoCompressing;
     hint.textContent = L.photoCompressing;
   } else if (formPhotoData){
-    btnTxt.textContent = L.photoBtnChange;
     previewImg.src = formPhotoData;
     previewWrap.classList.remove('hidden');
     hint.textContent = L.photoReady(formPhotoSizeKb);
   } else {
-    btnTxt.textContent = L.photoBtn;
     previewImg.removeAttribute('src');
     previewWrap.classList.add('hidden');
     hint.textContent = L.photoHint;
@@ -2600,23 +2726,13 @@ function clearFormPhoto(){
   formPhotoData = '';
   formPhotoSizeKb = 0;
   formPhotoBusy = false;
-  const inp = document.getElementById('fPhoto');
-  if (inp) inp.value = '';
+  formPhotoOriginalCanvas = null;
+  cropWorkingCanvas = null;
+  const fCam = document.getElementById('fPhotoCam');
+  const fAlb = document.getElementById('fPhoto');
+  if (fCam) fCam.value = '';
+  if (fAlb) fAlb.value = '';
   updateFormPhotoUI();
-}
-
-function encodeCanvasJpeg(img, maxDim, quality){
-  const scale = Math.min(1, maxDim / Math.max(img.naturalWidth || img.width, img.naturalHeight || img.height));
-  const w = Math.max(1, Math.round((img.naturalWidth || img.width) * scale));
-  const h = Math.max(1, Math.round((img.naturalHeight || img.height) * scale));
-  const canvas = document.createElement('canvas');
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = canvas.getContext('2d');
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(0, 0, w, h);
-  ctx.drawImage(img, 0, 0, w, h);
-  return canvas.toDataURL('image/jpeg', quality);
 }
 
 function dataUrlKb(dataUrl){
@@ -2624,16 +2740,25 @@ function dataUrlKb(dataUrl){
   return Math.max(1, Math.round((b64.length * 0.75) / 1024));
 }
 
-function compressImageFile(file){
+function loadImageToCanvas(file, maxDim){
   return new Promise((resolve, reject) => {
     const objUrl = URL.createObjectURL(file);
     const img = new Image();
     img.onload = () => {
       try{
-        let out = encodeCanvasJpeg(img, 1000, 0.78);
-        if (dataUrlKb(out) > 600) out = encodeCanvasJpeg(img, 900, 0.65);
-        if (dataUrlKb(out) > 850) out = encodeCanvasJpeg(img, 760, 0.56);
-        resolve({ dataUrl: out, kb: dataUrlKb(out) });
+        const nw = img.naturalWidth || img.width;
+        const nh = img.naturalHeight || img.height;
+        const scale = Math.min(1, maxDim / Math.max(nw, nh));
+        const w = Math.max(1, Math.round(nw * scale));
+        const h = Math.max(1, Math.round(nh * scale));
+        const c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(c);
       } catch (err){
         reject(err);
       } finally {
@@ -2648,11 +2773,128 @@ function compressImageFile(file){
   });
 }
 
-document.getElementById('pickPhotoBtn').addEventListener('click', () => {
-  document.getElementById('fPhoto').click();
-});
-document.getElementById('removePhotoBtn').addEventListener('click', clearFormPhoto);
-document.getElementById('fPhoto').addEventListener('change', async e => {
+function getCropViewMetrics(){
+  const stage = document.getElementById('cropStage');
+  const cw = stage.clientWidth || 320;
+  const ch = stage.clientHeight || 160;
+  const sw = cropWorkingCanvas.width;
+  const sh = cropWorkingCanvas.height;
+  const baseScale = Math.max(cw / sw, ch / sh);
+  const s = baseScale * cropZoom;
+  const dw = sw * s;
+  const dh = sh * s;
+  const maxPanX = Math.max(0, (dw - cw) / 2);
+  const maxPanY = Math.max(0, (dh - ch) / 2);
+  cropPanX = Math.max(-maxPanX, Math.min(maxPanX, cropPanX));
+  cropPanY = Math.max(-maxPanY, Math.min(maxPanY, cropPanY));
+  const dx = (cw - dw) / 2 + cropPanX;
+  const dy = (ch - dh) / 2 + cropPanY;
+  return { cw, ch, sw, sh, s, dw, dh, dx, dy };
+}
+
+function renderCropCanvas(){
+  if (!cropWorkingCanvas) return;
+  const canvas = document.getElementById('cropCanvas');
+  const m = getCropViewMetrics();
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const tw = Math.round(m.cw * dpr);
+  const th = Math.round(m.ch * dpr);
+  if (canvas.width !== tw || canvas.height !== th){
+    canvas.width = tw;
+    canvas.height = th;
+  }
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = '#090d16';
+  ctx.fillRect(0, 0, m.cw, m.ch);
+  ctx.drawImage(cropWorkingCanvas, m.dx, m.dy, m.dw, m.dh);
+
+  // Rule-of-thirds grid to align the shop board
+  ctx.strokeStyle = 'rgba(255,255,255,0.34)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(m.cw / 3, 0); ctx.lineTo(m.cw / 3, m.ch);
+  ctx.moveTo((m.cw * 2) / 3, 0); ctx.lineTo((m.cw * 2) / 3, m.ch);
+  ctx.moveTo(0, m.ch / 3); ctx.lineTo(m.cw, m.ch / 3);
+  ctx.moveTo(0, (m.ch * 2) / 3); ctx.lineTo(m.cw, (m.ch * 2) / 3);
+  ctx.stroke();
+}
+
+function setCropZoom(nextZoom){
+  const clamped = Math.max(1, Math.min(3, nextZoom));
+  if (cropZoom > 0){
+    const ratio = clamped / cropZoom;
+    cropPanX *= ratio;
+    cropPanY *= ratio;
+  }
+  cropZoom = clamped;
+  document.getElementById('cropZoomRange').value = clamped.toFixed(2);
+  renderCropCanvas();
+}
+
+function rotateCropCanvas(){
+  if (!cropWorkingCanvas) return;
+  const next = document.createElement('canvas');
+  next.width = cropWorkingCanvas.height;
+  next.height = cropWorkingCanvas.width;
+  const ctx = next.getContext('2d');
+  ctx.translate(next.width, 0);
+  ctx.rotate(Math.PI / 2);
+  ctx.drawImage(cropWorkingCanvas, 0, 0);
+  cropWorkingCanvas = next;
+  cropZoom = 1;
+  cropPanX = 0;
+  cropPanY = 0;
+  document.getElementById('cropZoomRange').value = '1';
+  renderCropCanvas();
+}
+
+function exportCroppedJpeg(){
+  const m = getCropViewMetrics();
+  const sx = Math.max(0, Math.min(m.sw - 1, -m.dx / m.s));
+  const sy = Math.max(0, Math.min(m.sh - 1, -m.dy / m.s));
+  const sW = Math.max(1, Math.min(m.sw - sx, m.cw / m.s));
+  const sH = Math.max(1, Math.min(m.sh - sy, m.ch / m.s));
+
+  const renderAt = (outW, outH, q) => {
+    const c = document.createElement('canvas');
+    c.width = outW;
+    c.height = outH;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, outW, outH);
+    ctx.drawImage(cropWorkingCanvas, sx, sy, sW, sH, 0, 0, outW, outH);
+    return c.toDataURL('image/jpeg', q);
+  };
+
+  let out = renderAt(1000, 500, 0.80);
+  if (dataUrlKb(out) > 600) out = renderAt(900, 450, 0.66);
+  if (dataUrlKb(out) > 850) out = renderAt(760, 380, 0.56);
+  return { dataUrl: out, kb: dataUrlKb(out) };
+}
+
+function openCropModal(canvasSrc){
+  cropWorkingCanvas = canvasSrc;
+  cropZoom = 1;
+  cropPanX = 0;
+  cropPanY = 0;
+  cropPointers.clear();
+  lastPinchDist = 0;
+  document.getElementById('cropZoomRange').value = '1';
+  document.getElementById('cropOverlay').classList.add('show');
+  updateFormPhotoUI();
+  if (window.lucide) lucide.createIcons();
+  requestAnimationFrame(() => renderCropCanvas());
+}
+
+function closeCropModal(){
+  document.getElementById('cropOverlay').classList.remove('show');
+  cropPointers.clear();
+  lastPinchDist = 0;
+  cropWorkingCanvas = null;
+}
+
+async function handlePhotoFileInput(e){
   const file = e.target.files && e.target.files[0];
   if (!file) return;
   const L = t();
@@ -2664,19 +2906,91 @@ document.getElementById('fPhoto').addEventListener('change', async e => {
   formPhotoBusy = true;
   updateFormPhotoUI();
   try{
-    const { dataUrl, kb } = await compressImageFile(file);
-    if ((dataUrl.split(',')[1] || '').length > 1500000) throw new Error('Still too large');
-    formPhotoData = dataUrl;
-    formPhotoSizeKb = kb;
+    const canvasSrc = await loadImageToCanvas(file, 1600);
+    openCropModal(canvasSrc);
   } catch (err){
-    formPhotoData = '';
-    formPhotoSizeKb = 0;
-    e.target.value = '';
     toast(L.photoTooBig);
   } finally {
+    e.target.value = '';
     formPhotoBusy = false;
     updateFormPhotoUI();
     if (window.lucide) lucide.createIcons();
+  }
+}
+
+document.getElementById('pickCamBtn').addEventListener('click', () => {
+  document.getElementById('fPhotoCam').click();
+});
+document.getElementById('pickAlbumBtn').addEventListener('click', () => {
+  document.getElementById('fPhoto').click();
+});
+document.getElementById('fPhotoCam').addEventListener('change', handlePhotoFileInput);
+document.getElementById('fPhoto').addEventListener('change', handlePhotoFileInput);
+document.getElementById('removePhotoBtn').addEventListener('click', clearFormPhoto);
+document.getElementById('recropPhotoBtn').addEventListener('click', () => {
+  if (formPhotoOriginalCanvas) openCropModal(formPhotoOriginalCanvas);
+});
+
+document.getElementById('cropCloseBtn').addEventListener('click', closeCropModal);
+document.getElementById('cropCancelBtn').addEventListener('click', closeCropModal);
+document.getElementById('cropRotateBtn').addEventListener('click', rotateCropCanvas);
+document.getElementById('cropZoomRange').addEventListener('input', e => {
+  setCropZoom(parseFloat(e.target.value) || 1);
+});
+document.getElementById('cropApplyBtn').addEventListener('click', () => {
+  if (!cropWorkingCanvas) return;
+  try{
+    const { dataUrl, kb } = exportCroppedJpeg();
+    if ((dataUrl.split(',')[1] || '').length > 1500000) throw new Error('Too large');
+    formPhotoData = dataUrl;
+    formPhotoSizeKb = kb;
+    formPhotoOriginalCanvas = cropWorkingCanvas;
+    closeCropModal();
+    updateFormPhotoUI();
+    if (window.lucide) lucide.createIcons();
+  } catch (err){
+    toast(t().photoTooBig);
+  }
+});
+
+const cropStageEl = document.getElementById('cropStage');
+cropStageEl.addEventListener('pointerdown', e => {
+  if (!cropWorkingCanvas) return;
+  try{ cropStageEl.setPointerCapture(e.pointerId); } catch (_){}
+  cropPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (cropPointers.size === 2){
+    const [p1, p2] = [...cropPointers.values()];
+    lastPinchDist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+  }
+});
+cropStageEl.addEventListener('pointermove', e => {
+  if (!cropPointers.has(e.pointerId) || !cropWorkingCanvas) return;
+  e.preventDefault();
+  const prev = cropPointers.get(e.pointerId);
+  cropPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (cropPointers.size === 1){
+    cropPanX += e.clientX - prev.x;
+    cropPanY += e.clientY - prev.y;
+    renderCropCanvas();
+  } else if (cropPointers.size === 2){
+    const [p1, p2] = [...cropPointers.values()];
+    const dist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+    if (lastPinchDist > 10 && dist > 10){
+      setCropZoom(cropZoom * (dist / lastPinchDist));
+    }
+    lastPinchDist = dist;
+  }
+});
+function endCropPointer(e){
+  cropPointers.delete(e.pointerId);
+  if (cropPointers.size < 2) lastPinchDist = 0;
+}
+cropStageEl.addEventListener('pointerup', endCropPointer);
+cropStageEl.addEventListener('pointercancel', endCropPointer);
+
+window.addEventListener('resize', () => {
+  if (document.getElementById('cropOverlay').classList.contains('show')){
+    renderCropCanvas();
   }
 });
 
