@@ -210,6 +210,106 @@ html[lang="ta"] .brand-text small{letter-spacing:0;text-transform:none}
   font-size:12.5px;font-weight:700;padding:0 12px;height:38px;border-radius:12px;outline:none;cursor:pointer;
 }
 
+.view-toggle{
+  display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;
+  border-radius:14px;background:var(--glass);border:1px solid var(--border);
+  margin-bottom:14px;
+}
+.vt-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  height:38px;border:0;border-radius:10px;background:transparent;
+  color:var(--text-dim);font-size:13px;font-weight:800;cursor:pointer;
+  transition:.18s ease;
+}
+.vt-btn.active{
+  background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#0b1120;
+  box-shadow:0 4px 14px var(--accent-glow);
+}
+.vt-btn i{width:15px;height:15px}
+
+.nearby-map-wrap{
+  position:relative;z-index:2;isolation:isolate;margin-bottom:16px;
+}
+.nearby-map-box{
+  position:relative;border-radius:var(--radius);overflow:hidden;
+  border:1px solid var(--border-strong);background:#0f172a;
+  box-shadow:var(--shadow);
+}
+#nearbyMap{width:100%;height:62vh;min-height:360px;max-height:540px}
+.map-status-pill{
+  position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:450;
+  max-width:calc(100% - 108px);padding:6px 12px;border-radius:999px;
+  background:rgba(15,23,42,.86);color:#f8fafc;border:1px solid rgba(255,255,255,.16);
+  font-size:11.5px;font-weight:700;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;pointer-events:none;backdrop-filter:blur(6px);
+}
+.map-float-btns{
+  position:absolute;top:12px;right:12px;z-index:450;
+  display:flex;flex-direction:column;gap:8px;
+}
+.map-ctrl-btn{
+  width:38px;height:38px;border-radius:12px;border:1px solid var(--border-strong);
+  background:var(--sheet);color:var(--text);display:grid;place-items:center;
+  cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.32);
+}
+.map-ctrl-btn i{width:17px;height:17px}
+.map-legend{
+  display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;
+  margin-top:10px;padding:10px 12px;border-radius:12px;
+  background:var(--glass);border:1px solid var(--border);
+  font-size:11.5px;font-weight:700;color:var(--text-dim);
+}
+.leg-item{display:inline-flex;align-items:center;gap:5px}
+.leg-dot{width:10px;height:10px;border-radius:50%;border:2px solid rgba(255,255,255,.85);flex-shrink:0}
+.leg-dot.me{background:#38bdf8}
+.leg-dot.garage{background:#f59e0b}
+.leg-dot.open24{background:#10b981}
+.leg-dot.rec{background:#f43f5e}
+.leg-dot.parts{background:#a855f7}
+
+.sl-user-pin{
+  width:18px;height:18px;border-radius:50%;background:#38bdf8;
+  border:3px solid #ffffff;box-shadow:0 0 0 0 rgba(56,189,248,.65);
+  animation:userPulse 1.8s infinite;
+}
+@keyframes userPulse{
+  0%{box-shadow:0 0 0 0 rgba(56,189,248,.65)}
+  70%{box-shadow:0 0 0 14px rgba(56,189,248,0)}
+  100%{box-shadow:0 0 0 0 rgba(56,189,248,0)}
+}
+.sl-pin{
+  width:22px;height:22px;border-radius:50%;border:3px solid #ffffff;
+  box-shadow:0 4px 12px rgba(0,0,0,.42);
+}
+.sl-pin.approx{border-style:dashed;opacity:.88}
+
+.nearby-map-wrap .leaflet-popup-content-wrapper{
+  background:var(--sheet);color:var(--text);
+  border:1px solid var(--border-strong);border-radius:16px;
+  box-shadow:0 12px 30px rgba(0,0,0,.38);padding:0;
+}
+.nearby-map-wrap .leaflet-popup-tip{background:var(--sheet)}
+.nearby-map-wrap .leaflet-popup-content{margin:12px 13px;min-width:190px;font-family:inherit}
+.nearby-map-wrap .leaflet-popup-close-button{color:var(--text-dim) !important;padding:6px 8px 0 0 !important}
+.mp-name{font-size:13.5px;font-weight:800;line-height:1.3;margin:0 16px 4px 0;color:var(--text)}
+.mp-meta{font-size:11.5px;font-weight:700;color:var(--text-dim);margin-bottom:6px;line-height:1.4}
+.mp-badge{
+  display:inline-block;padding:2px 7px;border-radius:999px;
+  font-size:10.5px;font-weight:800;color:#fff;margin-bottom:8px;
+}
+.mp-actions{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:5px}
+.mp-btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  padding:7px 4px;border-radius:9px;font-size:11px;font-weight:800;
+  text-decoration:none;border:0;cursor:pointer;white-space:nowrap;
+}
+.mp-btn.detail{background:var(--glass-strong);color:var(--text);border:1px solid var(--border-strong)}
+.mp-btn.call{background:#10b981;color:#fff}
+.mp-btn.go{background:#f59e0b;color:#0b1120}
+.map-no-leaflet{
+  padding:28px 16px;text-align:center;color:var(--text-dim);font-size:13px;line-height:1.6;
+}
+
 .garage-list{display:flex;flex-direction:column;gap:16px}
 .card{
   position:relative;overflow:hidden;cursor:pointer;
@@ -720,8 +820,38 @@ html[lang="ta"] .svc-group-lbl {
     <select class="sort-select" id="sortSelect"></select>
   </div>
 
-  <div class="garage-list" id="garageList"></div>
+  <div class="view-toggle" id="viewToggle">
+    <button type="button" class="vt-btn active" id="viewListBtn" data-view="list">
+      <i data-lucide="list"></i> <span id="tViewList">ලැයිස්තුව</span>
+    </button>
+    <button type="button" class="vt-btn" id="viewMapBtn" data-view="map">
+      <i data-lucide="map"></i> <span id="tViewMap">මැප්</span>
+    </button>
+  </div>
 
+  <div class="nearby-map-wrap hidden" id="nearbyMapWrap">
+    <div class="nearby-map-box">
+      <div id="nearbyMap"></div>
+      <div class="map-status-pill" id="mapStatusPill"></div>
+      <div class="map-float-btns" id="mapFloatBtns">
+        <button type="button" class="map-ctrl-btn" id="mapMyLocBtn" title="My Location">
+          <i data-lucide="locate-fixed"></i>
+        </button>
+        <button type="button" class="map-ctrl-btn" id="mapFitAllBtn" title="Fit All">
+          <i data-lucide="maximize-2"></i>
+        </button>
+      </div>
+    </div>
+    <div class="map-legend">
+      <span class="leg-item"><span class="leg-dot me"></span><span id="legMe">ඔබ</span></span>
+      <span class="leg-item"><span class="leg-dot garage"></span><span id="legGarage">ගරාජ්</span></span>
+      <span class="leg-item"><span class="leg-dot open24"></span><span id="leg24">24/7</span></span>
+      <span class="leg-item"><span class="leg-dot rec"></span><span id="legRec">Towing</span></span>
+      <span class="leg-item"><span class="leg-dot parts"></span><span id="legParts">Spare Parts</span></span>
+    </div>
+  </div>
+
+  <div class="garage-list" id="garageList"></div>
   <div class="fallback-box">
     <p id="tFallbackText"></p>
     <a id="fallbackLink" href="https://www.google.com/maps/search/garage/" target="_blank" rel="noopener">
@@ -958,6 +1088,10 @@ const I18N = {
     lBothName: 'ගරාජ් / Shop නම *', phBothName: 'උදා: Amila Motors & Parts',
     partsPicked: (n) => n > 0 ? `(${n} තෝරාගත්තා)` : '',
     sortDist: 'ළඟම මුලින්', sortRate: 'ඉහළම ඇගයීම', sortName: 'නම අනුව',
+    viewList: 'ලැයිස්තුව', viewMap: 'මැප්',
+    legMe: 'ඔබ', legGarage: 'ගරාජ්', leg24: '24/7', legRec: 'Towing', legParts: 'Spare Parts',
+    mapCount: (n) => n === 0 ? 'මේ filter එකට ගරාජ් 0 ක් හමුවිය' : `මැප් එකේ ස්ථාන ${n} ක්`,
+    mapDetailsBtn: 'විස්තර', mapCallBtn: 'කෝල්', mapGoBtn: 'පාර',
     open24Badge: '⚡ 24/7 විවෘතයි', recBadge: '🛠 Recovery / Towing', approxBadge: '≈ ආසන්න පිහිටීම',
     noRating: 'ඇගයීම් නැත',
     call: 'කෝල් කරන්න', wa: 'WhatsApp', mapDir: 'Google Maps හි පාර බලන්න',
@@ -1050,6 +1184,10 @@ const I18N = {
     lBothName: 'Garage / Shop Name *', phBothName: 'e.g. Amila Motors & Parts',
     partsPicked: (n) => n > 0 ? `(${n} selected)` : '',
     sortDist: 'Nearest First', sortRate: 'Highest Rated', sortName: 'By Name',
+    viewList: 'List', viewMap: 'Map',
+    legMe: 'You', legGarage: 'Garage', leg24: '24/7', legRec: 'Towing', legParts: 'Spare Parts',
+    mapCount: (n) => n === 0 ? '0 garages match this filter' : `${n} places on map`,
+    mapDetailsBtn: 'Details', mapCallBtn: 'Call', mapGoBtn: 'Route',
     open24Badge: '⚡ Open 24/7', recBadge: '🛠 Recovery / Towing', approxBadge: '≈ Approx. pin',
     noRating: 'No rating',
     call: 'Call Now', wa: 'WhatsApp', mapDir: 'Open Directions in Google Maps',
@@ -1142,6 +1280,10 @@ const I18N = {
     lBothName: 'கராஜ் / கடைப் பெயர் *', phBothName: 'எ.கா: Amila Motors & Parts',
     partsPicked: (n) => n > 0 ? `(${n} தேர்வு)` : '',
     sortDist: 'அருகிலுள்ளவை', sortRate: 'உயர் மதிப்பீடு', sortName: 'பெயர் வரிசை',
+    viewList: 'பட்டியல்', viewMap: 'வரைபடம்',
+    legMe: 'நீங்கள்', legGarage: 'கராஜ்', leg24: '24/7', legRec: 'Towing', legParts: 'Spare Parts',
+    mapCount: (n) => n === 0 ? 'இந்த வடிப்பானில் 0 இடங்கள்' : `வரைபடத்தில் ${n} இடங்கள்`,
+    mapDetailsBtn: 'விவரம்', mapCallBtn: 'அழை', mapGoBtn: 'வழி',
     open24Badge: '⚡ 24/7 திறந்திருக்கும்', recBadge: '🛠 Recovery / Towing', approxBadge: '≈ தோராய இடம்',
     noRating: 'மதிப்பீடு இல்லை',
     call: 'அழைக்க', wa: 'WhatsApp', mapDir: 'Google Maps இல் வழியைப் பார்க்க',
@@ -1739,6 +1881,13 @@ function applyLang(newLang){
   document.getElementById('applyRangeBtn').textContent = L.applyBtn;
   document.getElementById('searchInput').placeholder = L.searchPh;
   document.getElementById('tVerifiedNet').textContent = L.verifiedNet;
+  document.getElementById('tViewList').textContent = L.viewList;
+  document.getElementById('tViewMap').textContent = L.viewMap;
+  document.getElementById('legMe').textContent = L.legMe;
+  document.getElementById('legGarage').textContent = L.legGarage;
+  document.getElementById('leg24').textContent = L.leg24;
+  document.getElementById('legRec').textContent = L.legRec;
+  document.getElementById('legParts').textContent = L.legParts;
   document.getElementById('fAll').innerHTML = `<i data-lucide="layout-grid" style="width:14px;height:14px"></i> ${L.fAll}`;
   document.getElementById('fCar').textContent = L.fCar;
   document.getElementById('fThree').textContent = L.fThree;
@@ -2002,6 +2151,7 @@ function render(){
     container.innerHTML = list.map(cardHTML).join('');
   }
   lucide.createIcons();
+  if (typeof viewMode !== 'undefined' && viewMode === 'map') updateNearbyMap();
 }
 
 function openDetail(id){
@@ -2150,6 +2300,9 @@ document.getElementById('nearbyBtn').addEventListener('click', () => {
       updateLocPill();
       toast(L.nearbyFound);
       render();
+      if (typeof viewMode !== 'undefined' && viewMode === 'map' && typeof fitNearbyMap === 'function'){
+        fitNearbyMap(getFiltered(false));
+      }
       fetchRoadDistances(true);
     },
     err => {
@@ -2992,6 +3145,201 @@ window.addEventListener('resize', () => {
   if (document.getElementById('cropOverlay').classList.contains('show')){
     renderCropCanvas();
   }
+});
+
+let viewMode = 'list';
+let nearbyMap = null;
+let nearbyMarkersLayer = null;
+let nearbyUserLayer = null;
+let nearbyRadiusCircle = null;
+let nearbyMapFittedOnce = false;
+
+function isPartsListing(g){
+  return /\bspare\s*parts?\s*shop\b|\bgarage\s*&\s*spare\s*parts?\b/i.test(String(g.services || ''));
+}
+
+function getMapPinMeta(g){
+  if (g.recovery) return { color: '#f43f5e', label: 'Recovery / Towing' };
+  if (g.open24) return { color: '#10b981', label: '24/7' };
+  if (isPartsListing(g)) return { color: '#a855f7', label: 'Spare Parts' };
+  return { color: '#f59e0b', label: '' };
+}
+
+function initNearbyMap(){
+  const mapEl = document.getElementById('nearbyMap');
+  if (!window.L){
+    mapEl.innerHTML = `<div class="map-no-leaflet">${escHtml(t().mapNoLeaflet)}</div>`;
+    return false;
+  }
+  if (nearbyMap) return true;
+
+  nearbyMap = L.map('nearbyMap', {
+    center: [userLoc.lat, userLoc.lng],
+    zoom: 12,
+    maxZoom: 19,
+    zoomControl: true
+  });
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    referrerPolicy: 'strict-origin-when-cross-origin',
+    attribution: '&copy; OpenStreetMap'
+  }).addTo(nearbyMap);
+
+  nearbyUserLayer = L.layerGroup().addTo(nearbyMap);
+  nearbyMarkersLayer = L.layerGroup().addTo(nearbyMap);
+
+  const floatBtns = document.getElementById('mapFloatBtns');
+  if (floatBtns){
+    L.DomEvent.disableClickPropagation(floatBtns);
+    L.DomEvent.disableScrollPropagation(floatBtns);
+  }
+
+  // Bind detail button safely when popup opens (works across all Leaflet versions)
+  nearbyMap.on('popupopen', ev => {
+    const popupEl = ev.popup && ev.popup.getElement ? ev.popup.getElement() : null;
+    const btn = popupEl ? popupEl.querySelector('[data-map-detail]') : null;
+    if (btn){
+      btn.addEventListener('click', () => openDetail(btn.dataset.mapDetail));
+    }
+  });
+
+  return true;
+}
+
+function buildMapPopupHTML(g){
+  const Ltxt = t();
+  const d = distInfo(g);
+  const meta = getMapPinMeta(g);
+  const approxPrefix = (g.approxCoord || !d.isRoad) ? '~' : '';
+  const timeText = (d.isRoad && d.mins !== null) ? ` • ~${d.mins} ${Ltxt.minUnit}` : '';
+  const badgeHTML = meta.label
+    ? `<span class="mp-badge" style="background:${meta.color}">${escHtml(meta.label)}</span>`
+    : '';
+
+  return `
+    <div class="mp-name">${escHtml(g.name)}${g.approxCoord ? ' ≈' : ''}</div>
+    <div class="mp-meta">${escHtml(g.town)} • ${approxPrefix}${d.km.toFixed(1)} km${timeText}</div>
+    ${badgeHTML}
+    <div class="mp-actions">
+      <button type="button" class="mp-btn detail" data-map-detail="${escHtml(g.id)}">${escHtml(Ltxt.mapDetailsBtn)}</button>
+      <a class="mp-btn call" href="tel:${safeTel(g.phone)}">${escHtml(Ltxt.mapCallBtn)}</a>
+      <a class="mp-btn go" href="${escHtml(mapsLink(g))}" target="_blank" rel="noopener">${escHtml(Ltxt.mapGoBtn)}</a>
+    </div>
+  `;
+}
+
+function fitNearbyMap(list){
+  if (!nearbyMap || !window.L) return;
+  const pts = [[userLoc.lat, userLoc.lng]];
+  (list || []).forEach(g => {
+    pts.push([Number(g.lat), Number(g.lng)]);
+  });
+  if (pts.length > 1){
+    nearbyMap.fitBounds(L.latLngBounds(pts), { padding: [42, 42], maxZoom: 15 });
+  } else {
+    nearbyMap.setView([userLoc.lat, userLoc.lng], state.radius ? 12 : 13);
+  }
+}
+
+function updateNearbyMap(){
+  const list = getFiltered(false);
+  const pill = document.getElementById('mapStatusPill');
+  if (pill) pill.textContent = t().mapCount(list.length);
+  if (!nearbyMap || !window.L) return;
+
+  nearbyUserLayer.clearLayers();
+  nearbyMarkersLayer.clearLayers();
+
+  if (nearbyRadiusCircle){
+    nearbyMap.removeLayer(nearbyRadiusCircle);
+    nearbyRadiusCircle = null;
+  }
+  if (state.radius !== null && Number.isFinite(Number(state.radius))){
+    nearbyRadiusCircle = L.circle([userLoc.lat, userLoc.lng], {
+      radius: Number(state.radius) * 1000,
+      color: '#38bdf8',
+      weight: 2,
+      dashArray: '6 6',
+      fillColor: '#38bdf8',
+      fillOpacity: 0.08
+    }).addTo(nearbyMap);
+  }
+
+  const userIcon = L.divIcon({
+    className: '',
+    html: '<div class="sl-user-pin"></div>',
+    iconSize: [18, 18],
+    iconAnchor: [9, 9]
+  });
+  L.marker([userLoc.lat, userLoc.lng], { icon: userIcon, zIndexOffset: 600 })
+    .addTo(nearbyUserLayer)
+    .bindTooltip(t().legMe, { direction: 'top', offset: [0, -10] });
+
+  list.forEach(g => {
+    const meta = getMapPinMeta(g);
+    const pinIcon = L.divIcon({
+      className: '',
+      html: `<div class="sl-pin${g.approxCoord ? ' approx' : ''}" style="background:${meta.color}"></div>`,
+      iconSize: [22, 22],
+      iconAnchor: [11, 11],
+      popupAnchor: [0, -11]
+    });
+    L.marker([Number(g.lat), Number(g.lng)], { icon: pinIcon })
+      .addTo(nearbyMarkersLayer)
+      .bindPopup(buildMapPopupHTML(g), { maxWidth: 250, minWidth: 195 });
+  });
+}
+
+function setViewMode(mode){
+  viewMode = mode === 'map' ? 'map' : 'list';
+  document.getElementById('viewListBtn').classList.toggle('active', viewMode === 'list');
+  document.getElementById('viewMapBtn').classList.toggle('active', viewMode === 'map');
+  document.getElementById('garageList').classList.toggle('hidden', viewMode === 'map');
+  document.getElementById('nearbyMapWrap').classList.toggle('hidden', viewMode !== 'map');
+
+  if (viewMode === 'map'){
+    const ready = initNearbyMap();
+    if (ready){
+      updateNearbyMap();
+      requestAnimationFrame(() => setTimeout(() => {
+        if (!nearbyMap) return;
+        nearbyMap.invalidateSize();
+        if (!nearbyMapFittedOnce){
+          fitNearbyMap(getFiltered(false));
+          nearbyMapFittedOnce = true;
+        }
+      }, 60));
+    }
+  }
+}
+
+document.getElementById('viewListBtn').addEventListener('click', () => setViewMode('list'));
+document.getElementById('viewMapBtn').addEventListener('click', () => setViewMode('map'));
+document.getElementById('mapFitAllBtn').addEventListener('click', () => fitNearbyMap(getFiltered(false)));
+document.getElementById('mapMyLocBtn').addEventListener('click', () => {
+  const Ltxt = t();
+  if (!navigator.geolocation){
+    if (nearbyMap) nearbyMap.setView([userLoc.lat, userLoc.lng], 14, { animate: true });
+    return toast(Ltxt.gpsErrNoSupport);
+  }
+  toast(Ltxt.locFinding);
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      userLoc = { lat: pos.coords.latitude, lng: pos.coords.longitude, custom: true };
+      saveJSON(LS.loc, userLoc);
+      updateFallbackLink();
+      updateLocPill();
+      render();
+      if (nearbyMap) nearbyMap.setView([userLoc.lat, userLoc.lng], 14, { animate: true });
+      fetchRoadDistances(true);
+    },
+    err => {
+      if (nearbyMap) nearbyMap.setView([userLoc.lat, userLoc.lng], 13, { animate: true });
+      if (err && err.code === 1) toast(Ltxt.gpsErrDenied);
+      else toast(Ltxt.toastLocErr);
+    },
+    { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+  );
 });
 
 (function init(){
